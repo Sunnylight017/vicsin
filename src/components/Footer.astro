@@ -1,11 +1,15 @@
 ---
-import { site } from '../data/site';
+import { channels, site } from '../data/site';
+const social = channels.filter(({ url }) => url.startsWith('http'));
 ---
 <footer>
   <p class="mark">{site.name} © {site.year}</p>
   <address>
     <p>Phone: <a href={`tel:${site.phone}`}>{site.phone}</a></p>
     <p>Address: {site.address}.</p>
+    {social.map(({ label, text, url }) => (
+      <p>{label}: <a href={url} target="_blank" rel="noopener">{text}<span class="hidden"> (opens in a new tab)</span></a></p>
+    ))}
   </address>
   <p class="disclaimer">Any resemblance to an established production company is purely aspirational.</p>
 </footer>

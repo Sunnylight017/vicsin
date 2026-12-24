@@ -28,12 +28,13 @@ export const navigation = [
 ];
 
 /**
+ * Shown on the hotline page; web addresses also appear in the footer of every page.
  * Leave `url` empty and the hotline page shows the placeholder instead.
  * For email use the form 'mailto:name@example.com'.
  */
 export const channels: { label: string; text: string; url: string; placeholder: string }[] = [
   { label: 'Email', text: '', url: '', placeholder: 'Use the form above. We read everything.' },
   { label: 'Instagram', text: '', url: '', placeholder: 'Handle to be announced.' },
-  { label: 'YouTube', text: '', url: '', placeholder: 'Channel to be announced.' },
+  { label: 'YouTube', text: '@vicsin.official', url: 'https://www.youtube.com/@vicsin.official', placeholder: 'Channel to be announced.' },
   { label: 'Elsewhere', text: '', url: '', placeholder: 'Other lines to be connected.' },
 ];

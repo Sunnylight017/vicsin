@@ -33,7 +33,9 @@ const callers = [
     <dl>
       <div><dt>Address</dt><dd>{site.address}.</dd></div>
       {channels.map(({ label, text, url, placeholder }) => (
-        <div><dt>{label}</dt><dd>{url ? <a href={url}>{text || url.replace(/^(mailto:|https?:\/\/(www\.)?)/, '')}</a> : placeholder}</dd></div>
+        <div><dt>{label}</dt><dd>{!url ? placeholder : url.startsWith('http')
+          ? <a href={url} target="_blank" rel="noopener">{text}<span class="hidden"> (opens in a new tab)</span></a>
+          : <a href={url}>{text || url.replace('mailto:', '')}</a>}</dd></div>
       ))}
     </dl>
   </section>
@@ -56,6 +58,7 @@ const callers = [
   dl div:last-child { border-bottom: 2px solid var(--ink); }
   dt { font-weight: 700; }
   dd { overflow-wrap: anywhere; }
+  dl a { display: inline-block; padding: 0.6rem 0; margin: -0.6rem 0; }
   dl a:hover { background: var(--ink); color: var(--paper); }
   @media (max-width: 899px) {
     .call, .directory { grid-template-columns: minmax(0, 1fr); }
