@@ -1,6 +1,6 @@
 ---
 /**
- * Portraits of everyone credited on a project.
+ * Creative team and cast as portraits, followed by any credits still open.
  *
  * To add a photograph, put a file named after the person in src/assets/people/
  * (for example yavor-alipiev.jpg). It appears on every project they worked on.
@@ -8,48 +8,60 @@
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
 import type { Project } from '../data/projects';
-import { peopleOf } from '../lib/people';
+import { creditsOf } from '../lib/people';
 import EmptyPortrait from './art/EmptyPortrait.astro';
 
 interface Props { project: Project }
 const { project } = Astro.props;
-const people = peopleOf(project);
+const groups = creditsOf(project);
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/people/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const photos = new Map(Object.entries(files).map(([path, file]) =>
   [path.slice(path.lastIndexOf('/') + 1).replace(/\.\w+$/, ''), file.default]));
 
-// Three across by default. Four when three would strand one person on the last row.
-const n = people.length;
-const columns = n === 8 || (n > 3 && n % 3 === 1) ? 4 : 3;
+// Three across beside the heading, or five across below it when three would
+// strand somebody alone on the last row. Portraits come out the same size.
+const stranded = (columns: number) => groups.filter(({ people: { length: n } }) => n > 1 && n % columns === 1).length;
+const wide = stranded(3) > stranded(5);
 ---
-{n > 0 && (
-  <section class:list={['people', project.look, { solo: n === 1 }]} aria-labelledby="people">
-    <h2 id="people">The people behind it</h2>
-    <ul style={`--columns: ${columns}`}>
-      {people.map(({ name, slug, roles }, i) => {
-        const photo = photos.get(slug);
-        return (
-          <li>
-            <div class="portrait">
-              {photo
-                ? <Picture src={photo} alt={`Portrait of ${name}`} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 800px) 20vw, 46vw" />
-                : <EmptyPortrait look={project.look} index={i} />}
-            </div>
-            <div class="caption">
-              <h3>{name}</h3>
-              {roles.map((role) => <p>{role}</p>)}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
-)}
+{groups.map(({ title, people, open }, g) => {
+  const id = title.toLowerCase().replace(' ', '-');
+  const before = groups.slice(0, g).reduce((sum, group) => sum + group.people.length, 0);
+  return (
+    <section class:list={['people', project.look, { wide, solo: people.length === 1 }]} aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <div class="body">
+        {people.length > 0 && (
+          <ul>
+            {people.map(({ name, slug, roles }, i) => {
+              const photo = photos.get(slug);
+              return (
+                <li>
+                  <div class="portrait">
+                    {photo
+                      ? <Picture src={photo} alt={`Portrait of ${name}`} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 1100px) 18vw, (min-width: 600px) 30vw, 46vw" />
+                      : <EmptyPortrait look={project.look} index={before + i} />}
+                  </div>
+                  <div class="caption">
+                    <h3>{name}</h3>
+                    {roles.map((role) => <p>{role}</p>)}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {open.length > 0 && <dl>{open.map((role) => <div><dt>{role}</dt><dd>TBD</dd></div>)}</dl>}
+      </div>
+    </section>
+  );
+})}
 
 <style>
-  .people { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 7rem); margin: 0 var(--gutter); padding: 2rem 0 clamp(3.5rem, 6vw, 6rem); border-top: 3px solid; }
+  .people { --columns: 3; display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 7rem); margin: 0 var(--gutter); padding: 2rem 0 clamp(3.5rem, 6vw, 6rem); border-top: 3px solid; }
+  .wide { --columns: 5; grid-template-columns: minmax(0, 1fr); }
   h2 { font-size: clamp(2.75rem, 5vw, 5rem); }
+  .body { display: grid; gap: 2.5rem; align-content: start; }
   ul { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(2rem, 3.4vw, 3.5rem) clamp(1rem, 1.8vw, 2rem); }
   .portrait { aspect-ratio: 4 / 5; overflow: hidden; }
   .portrait :global(svg), .portrait :global(picture), .portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -58,9 +70,12 @@ const columns = n === 8 || (n > 3 && n % 3 === 1) ? 4 : 3;
   h3 { font-size: clamp(1.75rem, 2.3vw, 2.5rem); line-height: 0.95; text-transform: none; margin-bottom: 0.4rem; }
   p { font: 1rem/1.35 var(--script); }
 
+  dl { font: 1.0625rem/1.45 var(--script); }
+  dl div { display: grid; grid-template-columns: minmax(0, 17rem) 1fr; gap: 1rem; padding: 0.5rem 0; }
+  dt { font-weight: 700; }
+
   /* One person: same portrait size, with the name set beside it. */
   .solo li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
-  .solo ul { --columns: 3; }
   .solo .caption { grid-column: 2 / -1; padding: 0; }
   .solo h3 { font-size: clamp(3rem, 5.4vw, 6rem); line-height: 0.88; margin-bottom: 0.8rem; }
   .solo p { font-size: 1.125rem; }
@@ -70,15 +85,21 @@ const columns = n === 8 || (n > 3 && n % 3 === 1) ? 4 : 3;
   .ransom li:nth-child(even) .portrait { transform: rotate(1.2deg); }
 
   @media (max-width: 1099px) {
-    .people { grid-template-columns: minmax(0, 1fr); }
+    .people { --columns: 3; grid-template-columns: minmax(0, 1fr); }
     h3 { font-size: 2.125rem; }
   }
+  /* Somebody alone on the last row keeps their size and gets the caption beside them. */
+  @media (min-width: 600px) and (max-width: 1099px) {
+    li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
+    li:last-child:nth-child(3n + 1) .caption { grid-column: 2 / -1; }
+  }
   @media (max-width: 599px) {
-    ul, .solo ul { --columns: 2 !important; gap: 2rem 1rem; }
+    .people { --columns: 2; }
+    ul { gap: 2rem 1rem; }
     h3 { font-size: 1.875rem; }
-    /* An odd last portrait keeps its size and turns its caption sideways. */
     li:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
     .solo h3 { font-size: 3rem; }
     .solo p { font-size: 1rem; }
+    dl div { grid-template-columns: minmax(0, 1fr) auto; }
   }
 </style>

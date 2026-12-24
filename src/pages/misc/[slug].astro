@@ -6,7 +6,6 @@ import Base from '../../layouts/Base.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import ProjectTitle from '../../components/ProjectTitle.astro';
 import People from '../../components/People.astro';
-import CreditRoll from '../../components/CreditRoll.astro';
 import { projects, projectUrl, type Project } from '../../data/projects';
 
 export const getStaticPaths = (() =>
@@ -17,7 +16,7 @@ export const getStaticPaths = (() =>
 
 interface Props { project: Project; next: Project }
 const { project, next } = Astro.props;
-const { about, details, team, cast, characters, notes, links, synopsis, trailerUrl, gallery, recognition } = project;
+const { about, details, characters, notes, links, synopsis, trailerUrl, gallery, recognition } = project;
 ---
 <Base title={project.title} description={project.description[0]}>
   <article class={`project ${project.look}`}>
@@ -46,9 +45,7 @@ const { about, details, team, cast, characters, notes, links, synopsis, trailerU
     </section>
 
     <People project={project} />
-    <CreditRoll title="Creative team" rows={team} />
-    {cast?.length && <CreditRoll title="Cast" rows={cast} />}
-    {characters?.length && <CreditRoll title="Characters" names={characters} />}
+    {characters?.length && <section class="extra"><h2>Characters</h2><ul class="names">{characters.map((name) => <li>{name}</li>)}</ul></section>}
 
     {gallery?.length && <section class="extra"><h2>Photography</h2><div class="gallery">{gallery.map(({ src, alt, caption }) => <figure><img src={src} alt={alt} loading="lazy" />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div></section>}
     {recognition?.length && <section class="extra"><h2>Festivals and awards</h2><dl>{recognition.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>}
@@ -99,6 +96,7 @@ const { about, details, team, cast, characters, notes, links, synopsis, trailerU
   .extra dl { font: 1.0625rem/1.45 var(--script); }
   .extra dl div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: 0.5rem 0; }
   dt { font-weight: 700; }
+  .names { display: grid; gap: 0.6rem; font: 700 1.0625rem/1.45 var(--script); }
   .last { padding-bottom: 0; }
   .links { display: grid; gap: 0.25rem; justify-items: start; }
   iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }

@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectImage from '../components/ProjectImage.astro';
-import { projects, projectUrl } from '../data/projects';
 ---
 <Base title="lore" description="What vicsin is, what it does, and what it would like to become.">
   <section class="opening">
@@ -17,24 +15,6 @@ import { projects, projectUrl } from '../data/projects';
       </div>
     </div>
   </section>
-
-  <section class="works" aria-labelledby="works-title">
-    <h2 id="works-title">The evidence so far</h2>
-    <ol>
-      {projects.map((project) => (
-        <li>
-          <a href={projectUrl(project)}>
-            <div class="image"><ProjectImage project={project} sizes="(min-width: 800px) 50vw, 100vw" /></div>
-            <div class="text">
-              <h3 class="title">{project.title}</h3>
-              <p class="category">{project.category}</p>
-              {project.description.map((p) => <p>{p}</p>)}
-            </div>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </section>
 </Base>
 
 <style>
@@ -44,30 +24,9 @@ import { projects, projectUrl } from '../data/projects';
   .lead { align-self: start; position: sticky; top: 3rem; font: italic clamp(1.75rem, 3.1vw, 3.1rem) / 1.25 var(--editorial); text-wrap: balance; }
   .story { display: grid; gap: 1.5rem; max-width: 39rem; font-size: 1.125rem; }
 
-  .works { padding: clamp(4rem, 8vw, 8rem) 0 0; }
-  .works h2 { font-size: clamp(4rem, 11vw, 11rem); padding: 0 var(--gutter); margin-bottom: clamp(2rem, 5vw, 4.5rem); }
-  .works a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); text-decoration: none; border-top: 2px solid var(--paper); transition: background-color 0.2s; }
-  .works li:last-child a { border-bottom: 2px solid var(--paper); }
-  .works a:focus-visible { outline-offset: -6px; }
-  .image { aspect-ratio: 5 / 4; }
-  .works li:nth-child(even) .image { order: 2; }
-  .text { align-self: center; padding: 2.5rem var(--gutter); display: grid; gap: 1rem; }
-  .works h3 { font-size: clamp(3rem, 6.4vw, 7rem); text-decoration: underline transparent 5px; text-underline-offset: 0.1em; transition: text-decoration-color 0.15s; }
-  .works a:hover { background: var(--soot); }
-  .works a:hover h3 { text-decoration-color: var(--cue); }
-  .text p:not(.category) { max-width: 33rem; }
-  .category { font: 1.0625rem/1.4 var(--script); }
-
-  /* Side by side on tablets the text runs taller than 5:4, so the picture fills the row. */
-  @media (min-width: 800px) and (max-width: 1199px) {
-    .image { position: relative; aspect-ratio: auto; min-height: 22rem; }
-    .image :global(.picture) { position: absolute; inset: 0; }
-  }
   @media (max-width: 799px) {
     .says { grid-template-columns: minmax(0, 1fr); }
     .lead { position: static; }
     .story { font-size: 1.0625rem; }
-    .works a { grid-template-columns: minmax(0, 1fr); } .works li:nth-child(even) .image { order: 0; }
-    .text { padding: 1.75rem var(--gutter) 3rem; }
   }
 </style>
