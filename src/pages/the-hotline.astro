@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import { channels, site } from '../data/site';
+
+/** The recorded menu. Each key plays (well, prints) its message. */
+const menu = [
+  { key: '1', who: 'Independent filmmakers', reply: 'Finished, half-finished or shot on a phone in your aunt’s kitchen: we would like to see it. Your aunt gets a credit.' },
+  { key: '2', who: 'Directors and producers', reply: 'Tell us what you are making and what is currently on fire. We are good company in both cases.' },
+  { key: '3', who: 'Writers and screenwriters', reply: 'Please have your logline ready. If you do not have a logline, please have a good excuse ready.' },
+  { key: '4', who: 'Actors and theatre creatives', reply: 'You may begin whenever you are ready. No, that was good. Say who you are and what you want to do next.' },
+  { key: '5', who: 'Collaborations', reply: 'You bring something, we bring something, and we agree on it clearly before anybody buys a fog machine.' },
+  { key: '6', who: 'Anyone with an interesting creative project', reply: 'You have reached the right department. It is also the only department.' },
+];
+const silent: Record<string, string> = {
+  '7': 'This line is reserved for a sequel.', '8': 'You have reached a wall. It is a nice wall.',
+  '9': 'All our operators are currently in rehearsal.', '*': 'A star. We admire the confidence.',
+  '0': 'The operator is also the director, the runner and the person who makes the coffee. Call the number and they will pick up when they can.',
+  '#': 'Thank you. Your hash has been noted.',
+};
+const replies = { ...silent, ...Object.fromEntries(menu.map((m) => [m.key, m.reply])) };
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+const names: Record<string, string> = { '*': 'star', '#': 'hash' };
+---
+<Base title="the hotline" description="Got something brewing? A film, a play, a questionable idea? The line is open.">
+  <section class="call">
+    <div class="intro">
+      <h1>The line is open.</h1>
+      <p class="lead">Got something brewing? A film, a play, a questionable idea or just a very important message?</p>
+      <div class="menu">
+        <p>You have reached vicsin. Please listen carefully, as our options have never changed.</p>
+        <ul>{menu.map(({ key, who }) => <li><span>{who}</span><i aria-hidden="true"></i><span>press {key}</span></li>)}</ul>
+      </div>
+    </div>
+    <div class="phone">
+      <p class="message" aria-live="polite" data-replies={JSON.stringify(replies)}>Dial tone.</p>
+      <div class="keys" role="group" aria-label="Telephone keypad">
+        {keys.map((key) => <button type="button" data-key={key} aria-label={names[key] ?? key}>{key}</button>)}
+      </div>
+      <a class="number" href={`tel:${site.phone}`}>{site.phone}</a>
+    </div>
+  </section>
+
+  <section class="stock torn directory" aria-labelledby="directory-title">
+    <div>
+      <h2 id="directory-title">Leave a message after the credits</h2>
+      <p>Get in touch, share your work, suggest something we could make together. Early drafts and rough cuts are welcome. So are people who only have an idea and a slightly alarming tone of voice.</p>
+    </div>
+    <dl>
+      <div><dt>Phone</dt><dd><a href={`tel:${site.phone}`}>{site.phone}</a></dd></div>
+      <div><dt>Address</dt><dd>{site.address}.</dd></div>
+      {channels.map(({ label, text, url, placeholder }) => (
+        <div><dt>{label}</dt><dd>{url ? <a href={url}>{text || url.replace(/^(mailto:|https?:\/\/(www\.)?)/, '')}</a> : placeholder}</dd></div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<script>
+  const message = document.querySelector<HTMLElement>('.message')!;
+  const replies: Record<string, string> = JSON.parse(message.dataset.replies!);
+  const rows = [697, 770, 852, 941];
+  const columns = [1209, 1336, 1477];
+  const layout = '123456789*0#';
+  let audio: AudioContext | undefined;
+
+  // The two-tone signal a real telephone key makes, kept quiet and short.
+  function beep(key: string) {
+    try {
+      audio ??= new AudioContext();
+      const now = audio.currentTime, gain = audio.createGain(), i = layout.indexOf(key);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.16);
+      gain.connect(audio.destination);
+      for (const frequency of [rows[Math.floor(i / 3)], columns[i % 3]]) {
+        const tone = audio.createOscillator();
+        tone.frequency.value = frequency;
+        tone.connect(gain); tone.start(now); tone.stop(now + 0.17);
+      }
+    } catch { /* No sound available. The message still shows. */ }
+  }
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.keys button');
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const key = button.dataset.key!;
+    beep(key);
+    buttons.forEach((b) => b.toggleAttribute('data-lit', b === button));
+    message.textContent = replies[key];
+  }));
+</script>
+
+<style>
+  .call { background: var(--blood); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem clamp(2.5rem, 6vw, 7rem); padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 7vw, 7rem); }
+  .call :focus-visible { outline-color: var(--paper); }
+  .intro { display: flex; flex-direction: column; gap: 2rem; }
+  h1 { font-size: clamp(6rem, 17vw, 19rem); line-height: 0.8; margin-left: -0.02em; }
+  .lead { font: italic clamp(1.375rem, 1.9vw, 1.875rem) / 1.4 var(--editorial); max-width: 32rem; }
+  .number { width: fit-content; padding-bottom: 0.05em; font: 700 clamp(2.1rem, 4.2vw, 4.25rem) / 1.1 var(--script); letter-spacing: -0.03em; text-decoration-thickness: 4px; text-underline-offset: 0.16em; }
+  .number:hover { background: var(--paper); color: var(--ink); text-decoration-color: transparent; }
+
+  .phone { background: var(--ink); padding: clamp(1.25rem, 2.6vw, 2.5rem); display: grid; gap: 1.75rem; align-content: start; }
+  .keys { display: none; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+  :global(.js) .keys { display: grid; }
+  .keys button { height: clamp(4rem, 6vw, 5.75rem); background: var(--paper); color: var(--ink); font: 3rem/1 var(--poster); box-shadow: 0 6px 0 var(--ash); transition: transform 0.08s, box-shadow 0.08s; margin-bottom: 6px; }
+  .keys button:hover { background: #efe7d4; }
+  .keys button:active, .keys button[data-lit] { transform: translateY(5px); box-shadow: 0 1px 0 var(--ash); }
+  .keys button[data-lit] { background: var(--cue); }
+  .menu { display: grid; gap: 1.1rem; max-width: 38rem; font: 1.0625rem/1.45 var(--script); }
+  .menu li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.2rem 0; }
+  .menu li span:last-child { white-space: nowrap; }
+  .menu i { flex: 1; min-width: 1rem; border-bottom: 2px dotted currentColor; }
+  .message { display: none; min-height: 7.4em; padding: 1rem 1.1rem; background: var(--soot); font: 700 1.125rem/1.45 var(--script); }
+  :global(.js) .message { display: block; }
+
+  .directory { padding: clamp(4rem, 7vw, 7rem) var(--gutter); display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 7rem); }
+  h2 { font-size: clamp(3.25rem, 6.4vw, 7rem); margin-bottom: 1.75rem; }
+  .directory p { max-width: 35rem; }
+  dl { font: clamp(1rem, 1.25vw, 1.1875rem) / 1.4 var(--script); align-self: end; }
+  dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 2px solid var(--ink); }
+  dl div:last-child { border-bottom: 2px solid var(--ink); }
+  dt { font-weight: 700; }
+  dd { overflow-wrap: anywhere; }
+  dl a:hover { background: var(--ink); color: var(--paper); }
+  @media (max-width: 899px) {
+    .call, .directory { grid-template-columns: 1fr; }
+    h1 { font-size: clamp(6rem, 31vw, 13rem); }
+  }
+  @media (max-width: 480px) { dl div { grid-template-columns: 6rem 1fr; } }
+</style>

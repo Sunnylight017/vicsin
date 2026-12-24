@@ -1,0 +1,54 @@
+:root {
+  --ink: #0c0b0a;
+  --soot: #191715;
+  --paper: #dbd1ba;
+  --blood: #7a1518;
+  --cue: #c8372d;          /* cue-mark red: dots and large shapes */
+  --cue-text: #e0594d;     /* same red, legible at text sizes on black */
+  --ash: #a39c8d;
+  --poster: 'League Gothic Variable', 'Arial Narrow', Impact, sans-serif;
+  --script: 'Courier Prime', 'Courier New', monospace;
+  --editorial: 'Libre Caslon Text', Georgia, serif;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --nav: 4.25rem;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 2rem; }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--ink); color: var(--paper);
+  font: 1.0625rem/1.65 var(--editorial); overflow-x: clip; }
+main { flex: 1; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--poster); font-weight: 400; line-height: 0.9; text-transform: uppercase; text-wrap: balance; }
+/* Project titles keep their own capitals: WALDEN (remix). */
+.title { text-transform: none !important; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img { max-width: 100%; }
+::selection { background: var(--cue); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--cue); outline-offset: 4px; }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 30; padding: 0.6rem 1rem; background: var(--paper); color: var(--ink); font-family: var(--script); }
+.skip:focus { top: 0.75rem; }
+
+/* Aged stock with a torn top edge. */
+.stock { position: relative; background: var(--paper) url('/textures/paper.webp'); color: var(--ink); }
+.stock :focus-visible, .stock:focus-visible { outline-color: var(--blood); }
+.stock.torn::before { content: ''; position: absolute; inset: -13px 0 auto; height: 14px; background: url('/textures/tear.svg') center / max(100%, 900px) 100%; pointer-events: none; }
+
+.scratch-link { font-family: var(--script); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--cue); }
+.scratch-link:hover { text-decoration-thickness: 5px; }
+
+/* Film grain over everything. A static tile, so it costs next to nothing. */
+body::after { content: ''; position: fixed; inset: 0; z-index: 20; pointer-events: none; background: url('/textures/grain.webp'); opacity: 0.16; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

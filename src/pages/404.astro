@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Scene missing" description="This page is not in the archive.">
+  <section>
+    <h1>Scene missing</h1>
+    <p>This page was cut, lost, or never shot. The rest of the archive is where you left it.</p>
+    <a class="scratch-link" href="/misc/">Go to the archive</a>
+  </section>
+</Base>
+<style>
+  section { padding: clamp(4rem, 12vw, 10rem) var(--gutter); display: grid; gap: 2rem; justify-items: center; text-align: center; }
+  h1 { font-size: clamp(5rem, 22vw, 20rem); line-height: 0.85; }
+  p { max-width: 32rem; font-size: 1.1875rem; }
+</style>

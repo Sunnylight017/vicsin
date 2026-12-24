@@ -1,0 +1,105 @@
+---
+/** The homepage carousel: a strip of film, three frames in the gate at a time. */
+import { projects, projectUrl } from '../data/projects';
+import ProjectImage from './ProjectImage.astro';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="reel" aria-labelledby="reel-title">
+  <div class="head">
+    <h2 id="reel-title">From the archive</h2>
+    <div class="controls">
+      <p aria-live="polite" class="count"></p>
+      <button type="button" data-step="-1" aria-label="Previous projects" aria-controls="strip">
+        <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M62 16H4M18 3L4 16l14 13" /></svg>
+      </button>
+      <button type="button" data-step="1" aria-label="Next projects" aria-controls="strip">
+        <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M2 16h58M46 3l14 13-14 13" /></svg>
+      </button>
+    </div>
+  </div>
+  <ol id="strip" class="strip">
+    {projects.map((project, i) => (
+      <li>
+        <a href={projectUrl(project)}>
+          <div class="holes" aria-hidden="true"></div>
+          <div class="frame"><ProjectImage project={project} sizes="(min-width: 900px) 31vw, (min-width: 600px) 46vw, 80vw" /></div>
+          <div class="holes" aria-hidden="true"></div>
+          <div class="edge" aria-hidden="true"><span>vicsin safety film</span><span>{pad(i + 1)}</span><span>{pad(i + 1)}A</span></div>
+          <h3 class="title">{project.title}</h3>
+          <p>{project.category}</p>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.reel').forEach((reel) => {
+    const strip = reel.querySelector<HTMLElement>('.strip')!;
+    const frames = [...strip.children] as HTMLElement[];
+    const count = reel.querySelector<HTMLElement>('.count')!;
+    const buttons = [...reel.querySelectorAll<HTMLButtonElement>('button')];
+    const width = () => frames[1].offsetLeft - frames[0].offsetLeft;
+    const visible = () => Math.max(1, Math.floor((strip.clientWidth + 8) / width()));
+    const last = () => frames.length - visible();
+    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    let target = 0;
+
+    const update = (index: number) => {
+      const text = visible() === 1 ? `${index + 1} of ${frames.length}` : `${index + 1} to ${index + visible()} of ${frames.length}`;
+      if (count.textContent !== text) count.textContent = text;
+      // aria-disabled rather than disabled, so keyboard focus is not lost at either end.
+      buttons[0].setAttribute('aria-disabled', String(index <= 0));
+      buttons[1].setAttribute('aria-disabled', String(index >= last()));
+    };
+    const read = () => {
+      const atEnd = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 4;
+      target = atEnd ? last() : Math.min(last(), Math.round(strip.scrollLeft / width()));
+      update(target);
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      target = Math.max(0, Math.min(last(), target + Number(button.dataset.step)));
+      strip.scrollTo({ left: target * width(), behavior: smooth });
+      update(target);
+    }));
+    let timer = 0;
+    strip.addEventListener('scroll', () => { clearTimeout(timer); timer = window.setTimeout(read, 120); }, { passive: true });
+    new ResizeObserver(read).observe(strip);
+    read();
+  });
+</script>
+
+<style>
+  .reel { background: var(--blood); padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(4rem, 8vw, 7rem); overflow: hidden; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: 0 var(--gutter); margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+  h2 { font-size: clamp(3.75rem, 9vw, 8rem); }
+  .controls { display: none; align-items: center; gap: 0.75rem; }
+  :global(.js) .controls { display: flex; }
+  .count { font: 1rem/1 var(--script); margin-right: 0.75rem; }
+  button { width: 5rem; height: 3.25rem; display: grid; place-items: center; background: var(--ink); transition: background 0.15s, color 0.15s; }
+  button svg { width: 2.75rem; fill: none; stroke: currentColor; stroke-width: 3.5; }
+  button:hover { background: var(--paper); color: var(--ink); }
+  button[aria-disabled='true'] { background: transparent; box-shadow: inset 0 0 0 2px rgb(12 11 10 / 0.5); color: rgb(12 11 10 / 0.7); cursor: default; }
+  .reel :focus-visible { outline-color: var(--paper); }
+
+  .strip { --shown: 3; position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 var(--gutter); }
+  .strip::-webkit-scrollbar { display: none; }
+  li { flex: 0 0 calc(100% / var(--shown)); scroll-snap-align: start; }
+  a { display: block; text-decoration: none; }
+  a:focus-visible { outline-offset: -5px; }
+  .frame { aspect-ratio: 4 / 5; background: var(--ink); padding: 0 0.4rem; }
+  .holes { height: 2rem; background: var(--ink); position: relative; }
+  .holes::after { content: ''; position: absolute; inset: 0.55rem 0; background: repeating-linear-gradient(90deg, transparent 0 0.45rem, var(--blood) 0.45rem 1.25rem, transparent 1.25rem 1.7rem); }
+  .edge { display: flex; justify-content: space-between; padding: 0.15rem 0.9rem 0.3rem; background: var(--ink); color: var(--ash); font: 0.8125rem/1.2 var(--script); text-transform: uppercase; }
+  h3 { font-size: clamp(2.25rem, 3.6vw, 3.5rem); padding: 1.1rem 1rem 0.35rem 0; text-decoration: underline transparent 4px; text-underline-offset: 0.12em; transition: text-decoration-color 0.15s; }
+  a:hover h3 { text-decoration-color: currentColor; }
+  p { font: 1rem/1.4 var(--script); }
+  @media (max-width: 899px) { .strip { --shown: 2; } }
+  @media (max-width: 599px) {
+    .strip { --shown: 1.18; margin-right: 0; }
+    h3 { font-size: 2.75rem; }
+    .head { align-items: center; }
+    .controls { width: 100%; }
+    .count { margin-right: auto; }
+  }
+</style>

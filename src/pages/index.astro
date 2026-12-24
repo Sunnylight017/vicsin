@@ -1,0 +1,49 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Screenplay from '../components/Screenplay.astro';
+import Reel from '../components/Reel.astro';
+import poster from '../assets/walden-poster.png';
+import { production } from '../data/site';
+---
+<Base>
+  <section class="hero" aria-label="Upcoming production">
+    <Picture src={poster} quality={88} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[640, 960, 1280, 1672]} sizes="(max-width: 719px) 230vw, 100vw"
+      alt="Poster: Earth seen from space with the handwritten title Walden (remix), by KJ Sanchez. Coming March 2027. Stay tuned."
+      loading="eager" fetchpriority="high" />
+    <div class="booth">
+      <a class="more" href={production.learnMoreUrl}><span>learn more</span></a>
+      <a class="tickets" href={production.ticketsUrl}><span>tickets</span><small aria-hidden="true">admit one<br />(1) human</small></a>
+    </div>
+  </section>
+  <Screenplay />
+  <Reel />
+</Base>
+
+<style>
+  .hero { background: var(--ink); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .hero :global(img) { display: block; width: 100%; height: auto; }
+  .booth { display: grid; grid-template-columns: 1fr 1fr; }
+  .booth a { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: clamp(5.5rem, 11vw, 10rem); text-decoration: none; font: clamp(2.75rem, 8vw, 7.5rem) / 0.9 var(--poster); transition: background-color 0.18s, color 0.18s; }
+  .booth span { padding-bottom: 0.08em; transition: transform 0.18s ease-out; }
+  .booth a:hover span { transform: translateX(0.12em); }
+  /* The poster's vertical splice sits 5.92% in; it carries on through this button. */
+  .more { padding: 0 1rem 0 calc(5.92vw + clamp(1.25rem, 2.5vw, 2.5rem)); border-block: 2px solid var(--paper); }
+  .more::before { content: ''; position: absolute; left: 5.75vw; top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(var(--paper) 0 7px, transparent 7px 9px); }
+  .more:hover { background: var(--paper); color: var(--ink); }
+  .more:hover::before { background: repeating-linear-gradient(var(--ink) 0 7px, transparent 7px 9px); }
+  /* A ticket: perforated on the left, stub on the right. */
+  .tickets { padding: 0 0 0 clamp(1.5rem, 4vw, 4rem); background: var(--blood);
+    -webkit-mask: radial-gradient(circle at 0 50%, transparent 0 0.42rem, #000 0.46rem) left / 100% 1.25rem repeat-y; mask: radial-gradient(circle at 0 50%, transparent 0 0.42rem, #000 0.46rem) left / 100% 1.25rem repeat-y; }
+  .tickets:hover { background: var(--cue); color: var(--ink); }
+  .tickets:focus-visible { outline: 3px solid var(--paper); outline-offset: -8px; }
+  .more:focus-visible { outline-offset: -8px; }
+  small { align-self: stretch; display: grid; place-content: center; padding: 0 clamp(1.25rem, 3vw, 3rem); border-left: 3px dashed currentColor; font: clamp(0.9375rem, 1.3vw, 1.25rem) / 1.3 var(--script); }
+  @media (max-width: 719px) {
+    .hero :global(img) { aspect-ratio: 4 / 5; object-fit: cover; object-position: 48% 50%; }
+    .booth { grid-template-columns: 1fr; }
+    .booth a { min-height: 5.75rem; font-size: 3.75rem; }
+    .more { padding-left: var(--gutter); } .more::before { display: none; }
+    .tickets { padding-left: var(--gutter); }
+  }
+</style>

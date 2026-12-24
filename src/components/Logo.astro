@@ -1,0 +1,14 @@
+---
+/** Two dots, two cue marks: the signal a projectionist waits for before changing reels. */
+---
+<span class="logo" role="img" aria-label="vicsin"><span aria-hidden="true">v<i>ı</i>cs<i>ı</i>n</span></span>
+<style>
+  .logo { display: inline-block; font: 2.5rem/1 var(--poster); letter-spacing: 0.035em; }
+  i { position: relative; font-style: normal; }
+  i::before { content: ''; position: absolute; left: calc(50% - 0.1em - 0.0175em); top: 0.13em; width: 0.2em; height: 0.2em; border-radius: 50%; background: var(--cue); }
+  @media (prefers-reduced-motion: no-preference) {
+    i::before { animation: cue 0.9s steps(1) 0.25s 1; }
+    i:last-of-type::before { animation-delay: 0.6s; }
+  }
+  @keyframes cue { 0%, 60% { transform: scale(1.9); } 30%, 80% { opacity: 0; } }
+</style>

@@ -1,0 +1,43 @@
+---
+/** Page one of a screenplay about the making of vicsin. */
+---
+<section class="stock torn play" aria-label="Introduction, written as a screenplay">
+  <div class="page">
+    <p class="number" aria-hidden="true">1.</p>
+    <h1>VICSIN</h1>
+    <p>FADE IN:</p>
+    <h2>EXT. SOMEWHERE IN SOFIA — EARLY MORNING</h2>
+    <p>A city slowly waking up. The first tram complains its way around a corner. One window is lit. It has been lit all night.</p>
+    <h2>INT. BEHIND THE WINDOW — CONTINUOUS</h2>
+    <p>A desk. An unfinished script. Cold coffee, date unknown. Somewhere between a questionable idea and an unreasonable amount of ambition, something begins.</p>
+    <p>VICSIN (new, independent, running on very little sleep) stares at a blank page. The blank page stares back.</p>
+    <div class="line"><p class="who">VICSIN</p><p class="how">(to nobody in particular)</p><p>What if we just made it ourselves?</p></div>
+    <p>Nobody says no. This is mistaken for approval.</p>
+    <div class="line"><p class="who">VOICE (O.S.)</p><p>Made what?</p></div>
+    <div class="line"><p class="who">VICSIN</p><p>A play, to start with. Then films. Books. Whatever shape the next idea turns up in.</p></div>
+    <div class="line"><p class="who">VOICE (O.S.)</p><p>And who is it for?</p></div>
+    <div class="line"><p class="who">VICSIN</p><p>People who make things and have nowhere to put them. Filmmakers with a finished short and eleven viewers. Actors between parts. Us, frankly.</p></div>
+    <p>A second window lights up across the street. Then a third.</p>
+    <p>SUPER: “An independent creative initiative. Theatre, cinema, and other things worth staying up for.”</p>
+    <div class="line"><p class="who">VOICE (O.S.)</p><p>Is there a plan?</p></div>
+    <div class="line"><p class="who">VICSIN</p><p class="how">(picking up the pen)</p><p>There’s a first scene.</p></div>
+    <p>Nothing is finished. It has, however, started.</p>
+    <p class="cut">CUT TO:</p>
+  </div>
+</section>
+<style>
+  .play { padding: clamp(3rem, 7vw, 6rem) var(--gutter) clamp(3rem, 6vw, 5rem); font: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem) / 1.35 var(--script); }
+  .page { position: relative; max-width: 61ch; margin: 0 auto; display: grid; gap: 1.35em; }
+  .number { position: absolute; right: 0; top: 0; }
+  h1 { font: 700 clamp(3rem, 11vw, 7.5rem) / 1 var(--script); letter-spacing: 0.08em; text-align: center; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; margin: 0.6em 0 0.35em; padding-left: 0.08em; }
+  h2 { font: 700 1em/1.35 var(--script); margin-top: 0.8em; text-wrap: wrap; }
+  .line { width: min(36ch, 82%); margin-left: clamp(1.5rem, 17%, 10ch); }
+  .who { padding-left: 32%; }
+  .how { padding-left: 18%; }
+  .cut { text-align: right; margin-top: 1em; }
+  /* Three-hole punch, the way scripts are bound. */
+  @media (min-width: 1000px) {
+    .play::after { content: ''; position: absolute; left: calc(var(--gutter) * 0.9); top: 0; bottom: 0; width: 1.6rem;
+      background: radial-gradient(circle at 50% 50%, var(--ink) 0 0.7rem, transparent 0.75rem) center / 1.6rem 33.33% repeat-y; }
+  }
+</style>

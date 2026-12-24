@@ -1,0 +1,16 @@
+---
+/** Holding page. When tickets are on sale, change ticketsUrl in src/data/site.ts. */
+import Base from '../layouts/Base.astro';
+---
+<Base title="Tickets" description="Tickets for WALDEN (remix), March 2027, are not on sale yet.">
+  <section>
+    <h1>The box office is still being painted.</h1>
+    <p>Tickets for WALDEN (remix) are not on sale yet. The production is scheduled for March 2027.</p>
+    <a class="scratch-link" href="/misc/walden-remix/">Read about the play</a>
+  </section>
+</Base>
+<style>
+  section { padding: clamp(4rem, 12vw, 10rem) var(--gutter); display: grid; gap: 2rem; justify-items: start; }
+  h1 { font-size: clamp(4.5rem, 15vw, 14rem); max-width: 9ch; line-height: 0.85; }
+  p { max-width: 36rem; font-size: 1.1875rem; }
+</style>

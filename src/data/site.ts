@@ -1,0 +1,39 @@
+/**
+ * Everything site-wide lives here: contact details, links, navigation.
+ * Change it once and it changes on every page.
+ */
+
+export const site = {
+  name: 'vicsin',
+  year: 2027,
+  description:
+    'vicsin is an independent creative initiative from Sofia, working across theatre, film and literature.',
+  phone: '+359332449',
+  address: 'Gorski Patnik 19, Sofia, Bulgaria',
+};
+
+/** The two buttons under the poster on the homepage. */
+export const production = {
+  /** Temporary: points at the project page until there is a dedicated one. */
+  learnMoreUrl: '/misc/walden-remix/',
+  /** Temporary: points at a holding page until tickets are on sale. */
+  ticketsUrl: '/tickets/',
+};
+
+export const navigation = [
+  { label: 'home', href: '/' },
+  { label: 'lore', href: '/lore/' },
+  { label: 'misc', href: '/misc/' },
+  { label: 'the hotline', href: '/the-hotline/' },
+];
+
+/**
+ * Leave `url` empty and the hotline page shows the placeholder instead.
+ * For email use the form 'mailto:name@example.com'.
+ */
+export const channels: { label: string; text: string; url: string; placeholder: string }[] = [
+  { label: 'Email', text: '', url: '', placeholder: 'Address pending. The @ is on order.' },
+  { label: 'Instagram', text: '', url: '', placeholder: 'Handle to be announced.' },
+  { label: 'YouTube', text: '', url: '', placeholder: 'Channel to be announced.' },
+  { label: 'Elsewhere', text: '', url: '', placeholder: 'Other lines to be connected.' },
+];

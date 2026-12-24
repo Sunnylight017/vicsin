@@ -1,0 +1,50 @@
+---
+/** Every project gets its own title treatment, the way films do. */
+import type { Project } from '../data/projects';
+interface Props { project: Project }
+const { project } = Astro.props;
+const perLetter = project.look === 'fever' || project.look === 'ransom';
+const words = project.title.split(' ').map((word) => [...word]);
+let n = 0;
+---
+<h1 class={project.look}>
+  {perLetter ? (
+    <Fragment>
+      <span class="hidden">{project.title}</span>
+      <span aria-hidden="true">{words.map((letters) => <><span class="word">{letters.map((letter) => { const k = n++; return <b class={`k${(k * 5) % 7}`}>{letter}</b>; })}</span>{' '}</>)}</span>
+    </Fragment>
+  ) : project.look === 'echo' ? (
+    <span class="echoes">{project.title}{[1, 2, 3].map((i) => <span class={`copy e${i}`} aria-hidden="true">{project.title}</span>)}</span>
+  ) : project.title}
+</h1>
+
+<style>
+  h1 { font-size: clamp(4.5rem, 15vw, 16rem); line-height: 0.85; overflow-wrap: break-word; }
+  .word { display: inline-block; white-space: nowrap; }
+  b { display: inline-block; font-weight: 400; }
+
+  /* Late-seventies idea of the future: wide, calm, lots of vacuum. */
+  .lunar { font: 400 clamp(1.7rem, 6.7vw, 7.5rem) / 1.1 'Syncopate', var(--script); text-transform: none; letter-spacing: -0.02em; }
+  /* Motorway signage. */
+  .roadside { width: fit-content; font: 800 clamp(2.9rem, 10.5vw, 11rem) / 0.95 'Overpass Variable', sans-serif; text-transform: none; letter-spacing: -0.035em; text-transform: capitalize; padding: 0.24em 0.3em 0.12em; border: 0.05em solid; border-radius: 0.14em; }
+  /* A baseline with an irregular pulse. */
+  .fever { font: italic clamp(2.9rem, 10vw, 10.5rem) / 1.12 var(--editorial); text-transform: lowercase; letter-spacing: -0.04em; }
+  .fever .k1 { transform: translateY(-0.09em) rotate(-4deg); } .fever .k2 { transform: translateY(0.07em); }
+  .fever .k4 { transform: translateY(-0.2em) rotate(7deg); } .fever .k5 { transform: translateY(0.12em) rotate(3deg); }
+  .fever .k6 { transform: translateY(-0.04em) rotate(-9deg); }
+  /* Cut from whatever magazines were lying around. */
+  .ransom { font-size: clamp(4.5rem, 15.5vw, 16rem); line-height: 1.02; }
+  .ransom b { padding: 0.02em 0.09em 0.06em; margin: 0 0.015em; line-height: 0.95; }
+  .ransom .k0 { background: var(--paper); color: var(--ink); transform: rotate(-4deg); }
+  .ransom .k1 { background: var(--cue); color: var(--ink); transform: rotate(3deg) translateY(0.04em); font: 700 0.68em/1.2 var(--script); }
+  .ransom .k2 { background: var(--ink); color: var(--paper); transform: rotate(-2deg) scale(1.06); }
+  .ransom .k3 { background: var(--ash); color: var(--ink); transform: rotate(5deg); font: 0.66em/1.25 var(--editorial); }
+  .ransom .k4 { background: var(--paper); color: var(--blood); transform: rotate(2deg) translateY(-0.04em); }
+  .ransom .k5 { background: var(--ink); color: var(--paper); transform: rotate(-6deg); font: italic 0.66em/1.25 var(--editorial); }
+  .ransom .k6 { background: var(--paper); color: var(--ink); transform: rotate(4deg); font: 700 0.7em/1.15 var(--script); }
+  /* The same words, arriving again. */
+  .echo { padding-bottom: 0.5em; }
+  .echoes { position: relative; display: block; }
+  .copy { position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 2px var(--cue); z-index: -1; }
+  .e1 { transform: translate(0.05em, 0.14em); } .e2 { transform: translate(0.1em, 0.28em); opacity: 0.65; } .e3 { transform: translate(0.15em, 0.42em); opacity: 0.35; }
+</style>

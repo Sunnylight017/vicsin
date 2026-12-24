@@ -1,0 +1,55 @@
+---
+import { navigation } from '../data/site';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header>
+  <a class="home" href="/"><Logo /></a>
+  <button type="button" aria-expanded="false" aria-controls="menu">menu</button>
+  <nav id="menu" aria-label="Main">
+    <ul>
+      {navigation.map(({ label, href }) => (
+        <li><a href={href} aria-current={isCurrent(href) ? (path === href ? 'page' : 'true') : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector('header')!;
+  const button = header.querySelector('button')!;
+  const main = document.querySelectorAll<HTMLElement>('main, footer');
+  const set = (open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'close' : 'menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    main.forEach((el) => (el.inert = open));
+  };
+  button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { set(false); button.focus(); }
+  });
+  matchMedia('(min-width: 720px)').addEventListener('change', () => set(false));
+  addEventListener('pageshow', (e) => { if (e.persisted) set(false); });
+</script>
+
+<style>
+  header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: var(--nav); padding: 0 var(--gutter); background: var(--ink); }
+  .home { text-decoration: none; padding: 0.5rem 0; }
+  ul { display: flex; gap: clamp(1.5rem, 3.5vw, 3.25rem); }
+  nav a { position: relative; display: block; padding: 0.75rem 0; font: 1.0625rem/1 var(--script); text-decoration: none; white-space: nowrap; }
+  nav a::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 0.4rem; height: 3px; background: var(--cue); transform: scaleX(0) rotate(-1deg); transform-origin: left; transition: transform 0.2s ease-out; }
+  nav a:hover::after, nav a[aria-current]::after { transform: scaleX(1) rotate(-1deg); }
+  button { display: none; font: 1.0625rem/1 var(--script); padding: 0.9rem 0 0.9rem 1rem; }
+  @media (max-width: 719px) {
+    /* Without JavaScript the links simply wrap under the logo. */
+    header { flex-wrap: wrap; }
+    :global(.js) header button { display: block; }
+    :global(.js) header nav { display: none; position: fixed; inset: var(--nav) 0 0; padding: 1.5rem var(--gutter); background: var(--ink); overflow: auto; }
+    :global(.js) header button[aria-expanded='true'] + nav { display: block; }
+    :global(.js) header ul { flex-direction: column; gap: 0.25rem; }
+    :global(.js) header nav a { width: fit-content; font: clamp(4rem, 21vw, 6.5rem) / 1 var(--poster); padding: 0.1em 0; }
+    :global(.js) header nav a::after { height: 6px; bottom: 0.04em; }
+  }
+</style>
