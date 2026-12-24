@@ -7,16 +7,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <section class="reel" aria-labelledby="reel-title">
   <div class="head">
     <h2 id="reel-title">From the archive</h2>
-    <div class="controls">
-      <p aria-live="polite" class="count"></p>
-      <button type="button" data-step="-1" aria-label="Previous projects" aria-controls="strip">
-        <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M62 16H4M18 3L4 16l14 13" /></svg>
-      </button>
-      <button type="button" data-step="1" aria-label="Next projects" aria-controls="strip">
-        <svg viewBox="0 0 64 32" aria-hidden="true"><path d="M2 16h58M46 3l14 13-14 13" /></svg>
-      </button>
-    </div>
+    <p aria-live="polite" class="count"></p>
   </div>
+  <div class="stage"><div class="gate">
+  <button type="button" class="previous" data-step="-1" aria-label="Previous projects" aria-controls="strip">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M30 16H3M15 4L3 16l12 12" /></svg>
+  </button>
+  <button type="button" class="next" data-step="1" aria-label="Next projects" aria-controls="strip">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16h27M17 4l12 12-12 12" /></svg>
+  </button>
   <ol id="strip" class="strip">
     {projects.map((project, i) => (
       <li>
@@ -31,6 +30,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </li>
     ))}
   </ol>
+  </div></div>
 </section>
 
 <script>
@@ -70,19 +70,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </script>
 
 <style>
-  .reel { background: var(--blood); padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(4rem, 8vw, 7rem); overflow: hidden; }
-  .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: 0 var(--gutter); margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+  /* --side is the room kept on each side of the film; the arrows stand in it. */
+  .reel { --side: max(var(--gutter), 4.75rem); background: var(--blood); padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(4rem, 8vw, 7rem); overflow: hidden; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: 0 var(--side); margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
   h2 { font-size: clamp(3.75rem, 9vw, 8rem); }
-  .controls { display: none; align-items: center; gap: 0.75rem; }
-  :global(.js) .controls { display: flex; }
-  .count { font: 1rem/1 var(--script); margin-right: 0.75rem; }
-  button { width: 5rem; height: 3.25rem; display: grid; place-items: center; background: var(--ink); transition: background 0.15s, color 0.15s; }
-  button svg { width: 2.75rem; fill: none; stroke: currentColor; stroke-width: 3.5; }
-  button:hover { background: var(--paper); color: var(--ink); }
-  button[aria-disabled='true'] { background: transparent; box-shadow: inset 0 0 0 2px rgb(12 11 10 / 0.5); color: rgb(12 11 10 / 0.7); cursor: default; }
+  .count { font: 1rem/1 var(--script); }
+
+  .stage { --shown: 3; container-type: inline-size; }
+  .gate { position: relative; }
+  button { display: none; position: absolute; z-index: 2; width: 3.25rem; height: 5.5rem; place-items: center; background: var(--ink); transform: translateY(-50%);
+    /* Centre of a 4:5 picture, below the 2rem row of sprocket holes. */
+    top: calc(2rem + (100cqw - 2 * var(--side)) / var(--shown) * 0.625); transition: background 0.15s, color 0.15s; }
+  :global(.js) button { display: grid; }
+  .previous { left: calc(var(--side) / 2 - 1.625rem); }
+  .next { right: calc(var(--side) / 2 - 1.625rem); }
+  button svg { width: 1.9rem; fill: none; stroke: currentColor; stroke-width: 3; }
+  @media (hover: hover) { button:hover { background: var(--paper); color: var(--ink); } }
+  button[aria-disabled='true'] { background: #5b1013; color: #a8605d; cursor: default; }
   .reel :focus-visible { outline-color: var(--paper); }
 
-  .strip { --shown: 3; position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 var(--gutter); }
+  .strip { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 var(--side); }
   .strip::-webkit-scrollbar { display: none; }
   li { flex: 0 0 calc(100% / var(--shown)); scroll-snap-align: start; }
   a { display: block; text-decoration: none; }
@@ -94,12 +101,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   h3 { font-size: clamp(2.25rem, 3.6vw, 3.5rem); padding: 1.1rem 1rem 0.35rem 0; text-decoration: underline transparent 4px; text-underline-offset: 0.12em; transition: text-decoration-color 0.15s; }
   a:hover h3 { text-decoration-color: currentColor; }
   p { font: 1rem/1.4 var(--script); }
-  @media (max-width: 899px) { .strip { --shown: 2; } }
+  @media (max-width: 899px) { .stage { --shown: 2; } }
   @media (max-width: 599px) {
-    .strip { --shown: 1.18; margin-right: 0; }
-    h3 { font-size: 2.75rem; }
-    .head { align-items: center; }
-    .controls { width: 100%; }
-    .count { margin-right: auto; }
+    /* One large frame, with the arrows overlapping its edges. */
+    .reel { --side: 1.75rem; }
+    .stage { --shown: 1; }
+    button { width: 3rem; height: 4.5rem; border: 2px solid var(--paper); }
+    button[aria-disabled='true'] { border-color: #a8605d; }
+    .previous { left: 0.5rem; }
+    .next { right: 0.5rem; }
+    h2 { width: 100%; }
+    h3 { font-size: 3rem; }
   }
 </style>

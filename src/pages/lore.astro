@@ -2,31 +2,20 @@
 import Base from '../layouts/Base.astro';
 import ProjectImage from '../components/ProjectImage.astro';
 import { projects, projectUrl } from '../data/projects';
-
-const plans = [
-  { role: 'Independent film promotion', text: 'Selected short films, featured on YouTube and social media, so they travel further than the director’s group chat.' },
-  { role: 'Creator recognition', text: 'Directors, writers, producers, cinematographers, actors and everyone else on the call sheet, credited properly. Every time.' },
-  { role: 'Festival submissions', text: 'When we find a film with potential, and its creator agrees, we would like to submit it to suitable festivals and cover the fees ourselves.' },
-  { role: 'A creative community', text: 'Filmmakers, producers, writers, actors and other independents, introduced to one another before the wrap party.' },
-  { role: 'The long game', text: 'Independent film awards. A hand in film production. Eventually, perhaps, original films of our own.' },
-];
 ---
 <Base title="lore" description="What vicsin is, what it does, and what it would like to become.">
   <section class="opening">
     <h1>It started with a simple idea.</h1>
     <div class="says">
-      <p class="lead">Make a space where independent art gets developed, supported and seen.</p>
-      <p>vicsin is that space, or the beginnings of it. Right now it works with creative projects across theatre, film and literature. There is a play on the way, two short films, two novellas, and a kettle that has seen things.</p>
-      <p>The larger ambition is cinema. We want to build a platform that helps independent filmmakers reach wider audiences, because plenty of good films are finished every year and then shown mostly to the people who are in them.</p>
+      <p class="lead">Good stories deserve a place to exist, someone to discover them, and an audience that is not entirely related to the cast.</p>
+      <div class="story">
+        <p>vicsin is an independent creative initiative built around that idea. Right now it develops and supports projects across theatre, film and literature: a play on the way, two short films, two novellas, and a kettle that has seen things.</p>
+        <p>Making things is only half of it. The longer plan is a platform for independent cinema, and for short films in particular. We want to find the good ones, show them, and give them an audience through YouTube and social media, so that a film somebody lost two years of sleep over does not end its life in a folder called final_final_2.</p>
+        <p>The people behind a film should be as visible as the film. Directors, writers, producers, cinematographers, actors and everyone who carried something heavy up a flight of stairs: proper recognition, proper credit. The work stays theirs, ownership and copyright included. We would like to help it travel further, perhaps through festival submissions and other opportunities, and always with the creators’ permission.</p>
+        <p>Further down the road there is a community to build around independent filmmaking, an independent film awards initiative to start, a bigger part to play in film production and, eventually, original productions of our own.</p>
+        <p>To be clear, vicsin is not an established production company, a festival or a streaming platform. It is an independent initiative with long-term ambitions and a short-term need for more chairs. It is still growing, and still finding its own audience, identity and network. That is rather the point. The platform and the people on it get to grow together.</p>
+      </div>
     </div>
-  </section>
-
-  <section class="plans" aria-labelledby="plans-title">
-    <h2 id="plans-title">In development</h2>
-    <p class="note">None of this is up and running yet. These are plans, set as the end credits for work we have not done yet.</p>
-    <dl>
-      {plans.map(({ role, text }) => <div><dt>{role}</dt><dd>{text}</dd></div>)}
-    </dl>
   </section>
 
   <section class="works" aria-labelledby="works-title">
@@ -51,18 +40,9 @@ const plans = [
 <style>
   .opening { padding: clamp(3rem, 7vw, 7rem) var(--gutter) clamp(4rem, 9vw, 9rem); }
   h1 { font-size: clamp(5rem, 19.5vw, 21rem); line-height: 0.8; margin-left: -0.03em; }
-  .says { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.75rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
-  .lead { grid-column: 1 / 7; grid-row: 1 / 3; font: italic clamp(1.75rem, 3.1vw, 3.1rem) / 1.25 var(--editorial); text-wrap: balance; }
-  .says p:not(.lead) { grid-column: 8 / 13; max-width: 34rem; }
-
-  .plans { background: var(--blood); padding: clamp(4rem, 8vw, 8rem) var(--gutter) clamp(5rem, 9vw, 9rem); }
-  .plans h2 { font-size: clamp(4rem, 11vw, 11rem); text-align: center; }
-  .note { max-width: 40rem; margin: 1.25rem auto clamp(3rem, 6vw, 5.5rem); text-align: center; font: 1.0625rem/1.5 var(--script); }
-  /* End credits: role to the left of the gutter, detail to the right. */
-  dl { display: grid; gap: clamp(1.75rem, 3vw, 2.75rem); max-width: 76rem; margin: 0 auto; }
-  dl div { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 3vw, 3rem); }
-  dt { text-align: right; font: clamp(1.875rem, 3.4vw, 3.25rem) / 0.95 var(--poster); text-transform: uppercase; text-wrap: balance; }
-  dd { max-width: 31rem; }
+  .says { display: grid; grid-template-columns: 6fr 6fr; gap: 2.5rem clamp(2.5rem, 7vw, 8rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
+  .lead { align-self: start; position: sticky; top: 3rem; font: italic clamp(1.75rem, 3.1vw, 3.1rem) / 1.25 var(--editorial); text-wrap: balance; }
+  .story { display: grid; gap: 1.5rem; max-width: 39rem; font-size: 1.125rem; }
 
   .works { padding: clamp(4rem, 8vw, 8rem) 0 0; }
   .works h2 { font-size: clamp(4rem, 11vw, 11rem); padding: 0 var(--gutter); margin-bottom: clamp(2rem, 5vw, 4.5rem); }
@@ -84,9 +64,9 @@ const plans = [
     .image :global(.picture) { position: absolute; inset: 0; }
   }
   @media (max-width: 799px) {
-    .lead, .says p:not(.lead) { grid-column: 1 / -1; grid-row: auto; }
-    .plans h2, .note { text-align: left; } .note { margin-left: 0; }
-    dl div { grid-template-columns: 1fr; gap: 0.6rem; } dt { text-align: left; font-size: 2.5rem; }
+    .says { grid-template-columns: minmax(0, 1fr); }
+    .lead { position: static; }
+    .story { font-size: 1.0625rem; }
     .works a { grid-template-columns: minmax(0, 1fr); } .works li:nth-child(even) .image { order: 0; }
     .text { padding: 1.75rem var(--gutter) 3rem; }
   }

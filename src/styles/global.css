@@ -39,7 +39,7 @@ img { max-width: 100%; }
 .stock :focus-visible, .stock:focus-visible { outline-color: var(--blood); }
 .stock.torn::before { content: ''; position: absolute; inset: -13px 0 auto; height: 14px; background: url('/textures/tear.svg') center / max(100%, 900px) 100%; pointer-events: none; }
 
-.scratch-link { font-family: var(--script); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--cue); }
+.scratch-link { display: inline-block; padding: 0.55rem 0; font-family: var(--script); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--cue); }
 .scratch-link:hover { text-decoration-thickness: 5px; }
 
 /* Film grain over everything. A static tile, so it costs next to nothing. */

@@ -1,0 +1,84 @@
+---
+/**
+ * Portraits of everyone credited on a project.
+ *
+ * To add a photograph, put a file named after the person in src/assets/people/
+ * (for example yavor-alipiev.jpg). It appears on every project they worked on.
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import type { Project } from '../data/projects';
+import { peopleOf } from '../lib/people';
+import EmptyPortrait from './art/EmptyPortrait.astro';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const people = peopleOf(project);
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/people/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photos = new Map(Object.entries(files).map(([path, file]) =>
+  [path.slice(path.lastIndexOf('/') + 1).replace(/\.\w+$/, ''), file.default]));
+
+// Three across by default. Four when three would strand one person on the last row.
+const n = people.length;
+const columns = n === 8 || (n > 3 && n % 3 === 1) ? 4 : 3;
+---
+{n > 0 && (
+  <section class:list={['people', project.look, { solo: n === 1 }]} aria-labelledby="people">
+    <h2 id="people">The people behind it</h2>
+    <ul style={`--columns: ${columns}`}>
+      {people.map(({ name, slug, roles }, i) => {
+        const photo = photos.get(slug);
+        return (
+          <li>
+            <div class="portrait">
+              {photo
+                ? <Picture src={photo} alt={`Portrait of ${name}`} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 800px) 20vw, 46vw" />
+                : <EmptyPortrait look={project.look} index={i} />}
+            </div>
+            <div class="caption">
+              <h3>{name}</h3>
+              {roles.map((role) => <p>{role}</p>)}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+
+<style>
+  .people { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 7rem); margin: 0 var(--gutter); padding: 2rem 0 clamp(3.5rem, 6vw, 6rem); border-top: 3px solid; }
+  h2 { font-size: clamp(2.75rem, 5vw, 5rem); }
+  ul { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(2rem, 3.4vw, 3.5rem) clamp(1rem, 1.8vw, 2rem); }
+  .portrait { aspect-ratio: 4 / 5; overflow: hidden; }
+  .portrait :global(svg), .portrait :global(picture), .portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .portrait :global(img) { filter: grayscale(1) contrast(1.05); }
+  .caption { padding-top: 0.8rem; }
+  h3 { font-size: clamp(1.75rem, 2.3vw, 2.5rem); line-height: 0.95; text-transform: none; margin-bottom: 0.4rem; }
+  p { font: 1rem/1.35 var(--script); }
+
+  /* One person: same portrait size, with the name set beside it. */
+  .solo li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
+  .solo ul { --columns: 3; }
+  .solo .caption { grid-column: 2 / -1; padding: 0; }
+  .solo h3 { font-size: clamp(3rem, 5.4vw, 6rem); line-height: 0.88; margin-bottom: 0.8rem; }
+  .solo p { font-size: 1.125rem; }
+
+  /* The ransom note does not believe in straight edges. */
+  .ransom li:nth-child(odd) .portrait { transform: rotate(-1.6deg); }
+  .ransom li:nth-child(even) .portrait { transform: rotate(1.2deg); }
+
+  @media (max-width: 1099px) {
+    .people { grid-template-columns: minmax(0, 1fr); }
+    h3 { font-size: 2.125rem; }
+  }
+  @media (max-width: 599px) {
+    ul, .solo ul { --columns: 2 !important; gap: 2rem 1rem; }
+    h3 { font-size: 1.875rem; }
+    /* An odd last portrait keeps its size and turns its caption sideways. */
+    li:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }
+    .solo h3 { font-size: 3rem; }
+    .solo p { font-size: 1rem; }
+  }
+</style>

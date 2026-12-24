@@ -54,7 +54,7 @@ export const projects: Project[] = [
   {
     slug: 'walden-remix',
     title: 'WALDEN (remix)',
-    category: 'Theatre',
+    category: 'Stage Play',
     look: 'lunar',
     description: [
       'A young woman becomes the first human to inhabit a lunar colony, accompanied by an artificial intelligence that slowly begins to develop a personality of its own.',
@@ -66,7 +66,7 @@ export const projects: Project[] = [
       'Inspired by Henry David Thoreau’s Walden and Civil Disobedience, it takes his questions a good deal further from the pond: what isolation does to us, what we owe the climate and one another, what technology is for, and what it means to be human.',
     ],
     details: [
-      { label: 'Format', value: 'Theatre production' },
+      { label: 'Format', value: 'Stage play' },
       { label: 'Original work', value: 'KJ Sanchez' },
       { label: 'Adaptation', value: 'Yavor Alipiev, based on the original text by KJ Sanchez' },
       { label: 'Planned premiere', value: 'March 2027' },
@@ -92,13 +92,13 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Theatre O3 on Facebook', url: 'https://www.facebook.com/o3.theater' },
-      { label: 'KJ Sanchez at the University of Texas at Austin', url: 'https://theatredance.utexas.edu/people/sanchez-kj' },
+      { label: 'KJ Sanchez — Official Website', url: 'https://www.kjsanchez.com/' },
     ],
   },
   {
     slug: 'halfway-there',
     title: 'HALFWAY THERE',
-    category: 'Short Film / Screenplay',
+    category: 'Short Film',
     look: 'roadside',
     description: [
       'At a lonely bus stop, a seventeen-year-old runaway meets an elderly stranger with a troubled past and a few secrets of his own.',
@@ -114,8 +114,8 @@ export const projects: Project[] = [
       { label: 'Setting', value: 'A lonely bus stop' },
       { label: 'Tone', value: 'Dark humour, sarcasm, emotional drama' },
       { label: 'Shoot', value: 'Four days' },
-      { label: 'Running time', value: '' },
-      { label: 'Release', value: '' },
+      { label: 'Running time', value: '23 minutes' },
+      { label: 'Release year', value: '2027' },
     ],
     team: [
       { label: 'Director, Screenwriter & Producer', value: 'Yavor Alipiev' },
@@ -150,7 +150,7 @@ export const projects: Project[] = [
       { label: 'Format', value: 'Novella' },
       { label: 'Genre', value: 'Surreal fantasy' },
       { label: 'Tone', value: 'Absurd humour, surreal storytelling, darker psychological moments' },
-      { label: 'Publication', value: '' },
+      { label: 'Publication year', value: '2027' },
     ],
     team: [
       { label: 'Written by', value: 'Yavor Alipiev' },
@@ -158,13 +158,12 @@ export const projects: Project[] = [
       { label: 'Cover Photo', value: '' },
       { label: 'Illustrations', value: '' },
     ],
-    characters: ['Mr. Crow', 'Jay Jay J', 'Dani', 'Siana', 'Mother'],
     notes: ['The novella explores friendship, memory, mortality and the unpredictable nature of existence.'],
   },
   {
     slug: 'cons-impro',
     title: 'CON’S IMPRO',
-    category: 'Short Film / Screenplay',
+    category: 'Short Film',
     look: 'ransom',
     description: [
       'Two aspiring actresses attempt an unconventional kidnapping to get their hands on some easy money.',
@@ -180,7 +179,7 @@ export const projects: Project[] = [
       { label: 'Genre', value: 'Crime comedy' },
       { label: 'Tone', value: 'Theatrical references, improvisation, meta-humour about acting' },
       { label: 'Running time', value: '' },
-      { label: 'Release', value: '' },
+      { label: 'Release year', value: '' },
     ],
     team: [
       { label: 'Director', value: 'Yavor Alipiev' },
@@ -216,7 +215,7 @@ export const projects: Project[] = [
       { label: 'Format', value: 'Philosophical novella' },
       { label: 'Subjects', value: 'Time, free will, determinism, parallel universes, quantum physics, religion' },
       { label: 'Tone', value: 'Thoughtful, philosophical, conversational' },
-      { label: 'Publication', value: '' },
+      { label: 'Publication year', value: '2028' },
     ],
     team: [
       { label: 'Written by', value: 'Yavor Alipiev' },

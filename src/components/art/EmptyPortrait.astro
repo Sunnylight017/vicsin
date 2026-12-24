@@ -1,0 +1,36 @@
+---
+/** An empty set waiting for its sitter: a backdrop per look, shifted for each person. */
+import type { Look } from '../../data/projects';
+interface Props { look: Look; index: number }
+const { look, index } = Astro.props;
+const at = (...values: number[]) => values[index % values.length];
+const paper = '#dbd1ba', ink = '#0c0b0a';
+const x = at(300, 90, 210, 350, 60);
+const mark = look === 'fever' ? ink : paper;
+---
+<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {look === 'lunar' && (
+    <g><rect width="400" height="500" fill="#23221f" /><circle cx={x} cy={at(620, 560, 640, 600)} r="250" fill="#3b3934" />
+      {[0, 1, 2, 3, 4, 5].map((i) => <circle cx={(x + i * 83) % 400} cy={(40 + i * 61 + index * 37) % 290} r={i % 3 ? 1.6 : 2.8} fill={paper} opacity=".7" />)}</g>
+  )}
+  {look === 'roadside' && (
+    <g><rect width="400" height="500" fill="#560e11" /><path d={`M${x} -10L${x - 170} 420H${x + 170}z`} fill={paper} opacity=".13" /><rect y="420" width="400" height="80" fill="#2b090a" />
+      <path d={`M${at(20, -40, 60, -10)} 462h90m60 0h90m60 0h90`} stroke={paper} stroke-width="6" opacity=".4" /></g>
+  )}
+  {look === 'fever' && (
+    <g><rect width="400" height="500" fill="#c2b699" /><circle cx={x} cy="250" r="130" fill="#b9a98a" />
+      {Array.from({ length: 16 }, (_, i) => <path d={`M${(i * 97 + index * 31) % 420} ${(i * 131) % 480}l-14 42`} stroke={ink} stroke-width="2.5" opacity=".38" />)}</g>
+  )}
+  {look === 'ransom' && (
+    <g><rect width="400" height="500" fill="#3f3933" /><path d="M200 -40L20 430H380z" fill={paper} opacity=".1" /><ellipse cx="200" cy="432" rx="182" ry="38" fill={paper} opacity=".17" />
+      <g transform={`rotate(${at(-14, 11, -8)} 200 60)`}><rect x="-40" y="42" width="480" height="34" fill="#7a1518" /><path d="M-40 49h480M-40 69h480" stroke={paper} stroke-width="2" opacity=".7" /></g></g>
+  )}
+  {look === 'echo' && (
+    <g><rect width="400" height="500" fill="#282422" /><g fill="none" stroke={paper} stroke-width="2.5">
+      {Array.from({ length: 9 }, (_, i) => <circle cx={x} cy={at(420, 100, 330)} r={24 + i * 38} opacity={0.42 - i * 0.04} />)}</g></g>
+  )}
+  {look === 'plain' && <rect width="400" height="500" fill="#2c2926" />}
+  <g fill="none" stroke={mark} stroke-width="3" opacity=".75">
+    <path d="M24 60V24H60M340 24h36v36M376 440v36h-36M60 476H24v-36" /><path d="M188 250h24M200 238v24" />
+  </g>
+</svg>
