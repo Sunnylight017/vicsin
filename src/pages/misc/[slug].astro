@@ -5,6 +5,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import ProjectTitle from '../../components/ProjectTitle.astro';
+import CreditRoll from '../../components/CreditRoll.astro';
 import { projects, projectUrl, type Project } from '../../data/projects';
 
 export const getStaticPaths = (() =>
@@ -15,7 +16,7 @@ export const getStaticPaths = (() =>
 
 interface Props { project: Project; next: Project }
 const { project, next } = Astro.props;
-const { synopsis, trailerUrl, gallery, recognition, materials } = project;
+const { about, details, team, cast, characters, notes, links, synopsis, trailerUrl, gallery, recognition } = project;
 ---
 <Base title={project.title} description={project.description[0]}>
   <article class={`project ${project.look}`}>
@@ -29,29 +30,37 @@ const { synopsis, trailerUrl, gallery, recognition, materials } = project;
     </header>
     <div class="image"><ProjectImage project={project} sizes="100vw" eager /></div>
 
-    <div class="story">
-      {project.description.map((p) => <p>{p}</p>)}
-    </div>
+    <section class="story" aria-labelledby="about">
+      <h2 id="about">About the project</h2>
+      <p class="lead">{about[0]}</p>
+      <div class="rest">{about.slice(1).map((p) => <p>{p}</p>)}</div>
+    </section>
 
     {synopsis?.length && <section class="extra"><h2>Synopsis</h2><div class="prose">{synopsis.map((p) => <p>{p}</p>)}</div></section>}
     {trailerUrl && <section class="extra"><h2>Trailer</h2><iframe src={trailerUrl} title={`${project.title}: trailer`} loading="lazy" allowfullscreen></iframe></section>}
 
-    <section class="extra" aria-labelledby="info">
-      <h2 id="info">Additional information</h2>
-      <div class="prose">
-        {project.notes.map((p) => <p>{p}</p>)}
-        <dl>{project.information.map(({ label, value }) => <div><dt>{label}</dt><dd class:list={{ tba: !value }}>{value || 'To be announced'}</dd></div>)}</dl>
-      </div>
+    <section class="extra" aria-labelledby="details">
+      <h2 id="details">Production details</h2>
+      <dl>{details.map(({ label, value }) => <div><dt>{label}</dt><dd>{value || 'TBD'}</dd></div>)}</dl>
     </section>
 
-    {gallery?.length && <section class="extra"><h2>Photography</h2><div class="gallery">{gallery.map(({ src, alt, caption }) => <figure><img src={src} alt={alt} loading="lazy" />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div></section>}
-    {recognition?.length && <section class="extra"><h2>Festivals and awards</h2><dl>{recognition.map(({ title, detail }) => <div><dt>{title}</dt><dd>{detail}</dd></div>)}</dl></section>}
-    {materials?.length && <section class="extra"><h2>Materials</h2><ul>{materials.map(({ label, url }) => <li><a class="scratch-link" href={url}>{label}</a></li>)}</ul></section>}
+    <CreditRoll title="Creative team" rows={team} />
+    {cast?.length && <CreditRoll title="Cast" rows={cast} />}
+    {characters?.length && <CreditRoll title="Characters" names={characters} />}
 
-    <section class="credits" aria-labelledby="credits">
-      <h2 id="credits">Credits</h2>
-      <dl>{project.credits.map(({ role, name }) => <div><dt>{role}</dt><dd class:list={{ tba: !name }}>{name || 'To be announced'}</dd></div>)}</dl>
-      {project.credits.some((c) => !c.name) && <p>Names will roll here once everyone has agreed on the spelling.</p>}
+    {gallery?.length && <section class="extra"><h2>Photography</h2><div class="gallery">{gallery.map(({ src, alt, caption }) => <figure><img src={src} alt={alt} loading="lazy" />{caption && <figcaption>{caption}</figcaption>}</figure>)}</div></section>}
+    {recognition?.length && <section class="extra"><h2>Festivals and awards</h2><dl>{recognition.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>}
+
+    <section class="extra last" aria-labelledby="more">
+      <h2 id="more">Additional information</h2>
+      <div class="prose">
+        {notes.map((p) => <p>{p}</p>)}
+        {links?.length && (
+          <ul class="links">{links.map(({ label, url }) => (
+            <li><a class="scratch-link" href={url} target="_blank" rel="noopener">{label}<span class="hidden"> (opens in a new tab)</span></a></li>
+          ))}</ul>
+        )}
+      </div>
     </section>
   </article>
 
@@ -78,8 +87,9 @@ const { synopsis, trailerUrl, gallery, recognition, materials } = project;
   .image { height: clamp(20rem, 50vw, 46rem); }
 
   .story { display: grid; grid-template-columns: 7fr 5fr; gap: 1.75rem clamp(2rem, 6vw, 7rem); padding: clamp(3rem, 6vw, 6.5rem) var(--gutter) clamp(3.5rem, 7vw, 7.5rem); }
-  .story p:first-child { font-size: clamp(1.375rem, 2.3vw, 2.25rem); line-height: 1.4; }
-  .story p:not(:first-child) { align-self: end; max-width: 34rem; font-size: 1.125rem; }
+  .story h2 { grid-column: 1 / -1; }
+  .lead { font-size: clamp(1.375rem, 2.3vw, 2.25rem); line-height: 1.4; text-wrap: pretty; }
+  .rest { display: grid; gap: 1.25rem; align-content: start; max-width: 36rem; padding-top: 0.45rem; }
 
   .extra { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem clamp(2rem, 6vw, 7rem); margin: 0 var(--gutter); padding: 2rem 0 clamp(3rem, 5vw, 5rem); border-top: 3px solid; }
   h2 { font-size: clamp(2.75rem, 5vw, 5rem); }
@@ -87,16 +97,11 @@ const { synopsis, trailerUrl, gallery, recognition, materials } = project;
   .extra dl { font: 1.0625rem/1.45 var(--script); }
   .extra dl div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.5rem 0; }
   dt { font-weight: 700; }
-  .tba { opacity: 0.75; font-style: normal; }
+  .last { padding-bottom: 0; }
+  .links { display: grid; gap: 0.9rem; justify-items: start; }
   iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
   .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } .gallery img { width: 100%; display: block; }
   figcaption { font: 0.9375rem/1.4 var(--script); padding-top: 0.5rem; }
-
-  .credits { margin: 0 var(--gutter); padding: 2rem 0 0; border-top: 3px solid; text-align: center; }
-  .credits dl { margin: clamp(2rem, 4vw, 3.5rem) auto; display: grid; gap: 0.6rem; font: clamp(1rem, 1.4vw, 1.25rem) / 1.4 var(--script); }
-  .credits dl div { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem, 3vw, 2.5rem); }
-  .credits dt { text-align: right; font-weight: 400; } .credits dd { text-align: left; font-weight: 700; } .credits dd.tba { font-weight: 400; }
-  .credits > p { font: 1rem/1.5 var(--script); max-width: 30rem; margin: 0 auto; }
 
   .onward { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--paper); }
   .onward a { display: flex; flex-direction: column; justify-content: end; gap: 0.6rem; min-height: clamp(9rem, 15vw, 15rem); padding: 1.5rem var(--gutter); font: clamp(2.5rem, 5vw, 5.5rem) / 0.9 var(--poster); text-transform: uppercase; text-decoration: none; transition: background-color 0.18s, color 0.18s; }
@@ -105,7 +110,7 @@ const { synopsis, trailerUrl, gallery, recognition, materials } = project;
   .onward a:focus-visible { outline-offset: -8px; }
   .onward small { font: 1rem/1.4 var(--script); text-transform: none; }
   @media (max-width: 799px) {
-    .story, .extra, .onward { grid-template-columns: 1fr; }
+    .story, .extra, .onward { grid-template-columns: minmax(0, 1fr); }
     .onward a { min-height: 8rem; } .onward a + a { border-left: 0; border-top: 2px solid var(--paper); }
     .extra dl div { grid-template-columns: 7.5rem 1fr; }
   }

@@ -16,7 +16,7 @@ const plans = [
     <h1>It started with a simple idea.</h1>
     <div class="says">
       <p class="lead">Make a space where independent art gets developed, supported and seen.</p>
-      <p>vicsin is that space, or the beginnings of it. Right now it works with creative projects across theatre, film and literature. There is a play on the way, two screenplays, two novellas, and a kettle that has seen things.</p>
+      <p>vicsin is that space, or the beginnings of it. Right now it works with creative projects across theatre, film and literature. There is a play on the way, two short films, two novellas, and a kettle that has seen things.</p>
       <p>The larger ambition is cinema. We want to build a platform that helps independent filmmakers reach wider audiences, because plenty of good films are finished every year and then shown mostly to the people who are in them.</p>
     </div>
   </section>
@@ -27,18 +27,6 @@ const plans = [
     <dl>
       {plans.map(({ role, text }) => <div><dt>{role}</dt><dd>{text}</dd></div>)}
     </dl>
-  </section>
-
-  <section class="stock torn deal" aria-labelledby="deal-title">
-    <div class="sheet">
-      <h2 id="deal-title">The fine print, in normal-sized print</h2>
-      <div class="clauses">
-        <p><strong>It stays yours.</strong> Copyright and ownership always remain with the original creators.</p>
-        <p><strong>Nothing happens without a yes.</strong> Everything is based on the creator’s permission and a clear agreement.</p>
-        <p><strong>We are new here too.</strong> vicsin is not an established production company, and it is not a festival. It is building its own audience, brand and network as it goes.</p>
-        <p><strong>So it has to work both ways.</strong> You gain another platform for your work. We grow an audience, discover new talent and meet people we would otherwise only see in end credits.</p>
-      </div>
-    </div>
   </section>
 
   <section class="works" aria-labelledby="works-title">
@@ -76,11 +64,6 @@ const plans = [
   dt { text-align: right; font: clamp(1.875rem, 3.4vw, 3.25rem) / 0.95 var(--poster); text-transform: uppercase; text-wrap: balance; }
   dd { max-width: 31rem; }
 
-  .deal { padding: clamp(4rem, 8vw, 8rem) var(--gutter); }
-  .deal h2 { font-size: clamp(3.25rem, 6.6vw, 7rem); }
-  .sheet { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 6rem); }
-  .clauses { display: grid; gap: 1.6rem; max-width: 43rem; font: clamp(1.0625rem, 1.35vw, 1.25rem) / 1.5 var(--script); }
-
   .works { padding: clamp(4rem, 8vw, 8rem) 0 0; }
   .works h2 { font-size: clamp(4rem, 11vw, 11rem); padding: 0 var(--gutter); margin-bottom: clamp(2rem, 5vw, 4.5rem); }
   .works a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); text-decoration: none; border-top: 2px solid var(--paper); transition: background-color 0.2s; }
@@ -104,7 +87,6 @@ const plans = [
     .lead, .says p:not(.lead) { grid-column: 1 / -1; grid-row: auto; }
     .plans h2, .note { text-align: left; } .note { margin-left: 0; }
     dl div { grid-template-columns: 1fr; gap: 0.6rem; } dt { text-align: left; font-size: 2.5rem; }
-    .sheet { grid-template-columns: 1fr; }
     .works a { grid-template-columns: minmax(0, 1fr); } .works li:nth-child(even) .image { order: 0; }
     .text { padding: 1.75rem var(--gutter) 3rem; }
   }

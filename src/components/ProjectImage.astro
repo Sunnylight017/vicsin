@@ -8,8 +8,8 @@ import { Picture } from 'astro:assets';
 import type { Project } from '../data/projects';
 import Art from './art/Art.astro';
 
-interface Props { project: Project; sizes?: string; eager?: boolean; label?: boolean }
-const { project, sizes = '(min-width: 800px) 40vw, 90vw', eager = false, label = true } = Astro.props;
+interface Props { project: Project; sizes?: string; eager?: boolean }
+const { project, sizes = '(min-width: 800px) 40vw, 90vw', eager = false } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/projects/*.{jpg,jpeg,png,webp,avif}',
@@ -25,20 +25,13 @@ const image = match?.[1].default;
     <Picture src={image} alt={project.title} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[480, 800, 1200, 1800]} sizes={sizes}
       loading={eager ? 'eager' : 'lazy'} />
   ) : (
-    <Fragment>
-      <Art look={project.look} />
-      {label && <span class="slug">Scene missing</span>}
-    </Fragment>
+    <Art look={project.look} />
   )}
 </div>
 
 <style>
   .picture { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
   .picture :global(svg), .picture :global(img), .picture :global(picture) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .slug {
-    position: absolute; left: 0; bottom: 0; padding: 0.4em 0.7em 0.3em; background: var(--ink); color: var(--paper);
-    font: 0.8125rem/1.2 var(--script); text-transform: uppercase;
-  }
   /* Gate weave: the picture jitters like a worn print when you point at it. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     :global(a:hover) .picture :global(svg), :global(a:hover) .picture :global(img) { animation: weave 0.5s steps(1) 2; }

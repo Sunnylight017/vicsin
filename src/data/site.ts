@@ -8,7 +8,7 @@ export const site = {
   year: 2027,
   description:
     'vicsin is an independent creative initiative from Sofia, working across theatre, film and literature.',
-  phone: '+359332449',
+  phone: '+359894332449',
   address: 'Gorski Patnik 19, Sofia, Bulgaria',
 };
 
@@ -32,7 +32,7 @@ export const navigation = [
  * For email use the form 'mailto:name@example.com'.
  */
 export const channels: { label: string; text: string; url: string; placeholder: string }[] = [
-  { label: 'Email', text: '', url: '', placeholder: 'Address pending. The @ is on order.' },
+  { label: 'Email', text: '', url: '', placeholder: 'Use the form above. We read everything.' },
   { label: 'Instagram', text: '', url: '', placeholder: 'Handle to be announced.' },
   { label: 'YouTube', text: '', url: '', placeholder: 'Channel to be announced.' },
   { label: 'Elsewhere', text: '', url: '', placeholder: 'Other lines to be connected.' },

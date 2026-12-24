@@ -1,0 +1,118 @@
+---
+import { limits } from '../lib/contact';
+---
+<div class="contact">
+  <form action="/api/contact" method="post" novalidate>
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required maxlength={limits.name} aria-describedby="name-error" />
+      <p class="error" id="name-error"></p>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength={limits.email} aria-describedby="email-error" />
+      <p class="error" id="email-error"></p>
+    </div>
+    <div class="field">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="7" required maxlength={limits.message} aria-describedby="message-error"></textarea>
+      <p class="error" id="message-error"></p>
+    </div>
+    <button type="submit">Send message</button>
+    <p class="status" role="alert"></p>
+    <noscript><p>This form needs JavaScript to send your message.</p></noscript>
+  </form>
+  <div class="sent" tabindex="-1" hidden>
+    <h2>Message received.</h2>
+    <p>Thank you for getting in touch. We will read it and reply to the email address you left.</p>
+    <button type="button">Send another message</button>
+  </div>
+</div>
+
+<script>
+  import { validate, type ContactFields } from '../lib/contact';
+
+  const root = document.querySelector<HTMLElement>('.contact')!;
+  const form = root.querySelector('form')!;
+  const sent = root.querySelector<HTMLElement>('.sent')!;
+  const submit = form.querySelector('button')!;
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const names = ['name', 'email', 'message'] as const;
+  const control = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+  const values = () => Object.fromEntries(names.map((n) => [n, control(n).value])) as unknown as ContactFields;
+
+  const show = (errors: ReturnType<typeof validate>, only?: string) => {
+    for (const name of names) {
+      if (only && name !== only) continue;
+      form.querySelector(`#${name}-error`)!.textContent = errors[name] ?? '';
+      control(name).setAttribute('aria-invalid', String(Boolean(errors[name])));
+    }
+  };
+  // Once a field is marked wrong, clear the mark as soon as it is right.
+  form.addEventListener('input', (e) => {
+    const { name } = e.target as HTMLInputElement;
+    if (control(name).getAttribute('aria-invalid') === 'true') show(validate(values()), name);
+  });
+
+  let sending = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    status.textContent = '';
+    const fields = values();
+    let errors = validate(fields);
+    show(errors);
+    const focusFirst = () => { const first = names.find((n) => errors[n]); if (first) control(first).focus(); return Boolean(first); };
+    if (focusFirst()) return;
+
+    sending = true;
+    submit.setAttribute('aria-disabled', 'true');
+    submit.textContent = 'Sending';
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.ok && body.ok) {
+        form.reset();
+        form.hidden = true;
+        sent.hidden = false;
+        sent.focus();
+      } else if (response.status === 422 && body.errors) {
+        errors = body.errors;
+        show(errors);
+        focusFirst();
+      } else throw new Error(String(response.status));
+    } catch {
+      status.textContent = 'The line dropped and your message was not sent. It is still here, so please try again in a moment.';
+    } finally {
+      sending = false;
+      submit.removeAttribute('aria-disabled');
+      submit.textContent = 'Send message';
+    }
+  });
+  sent.querySelector('button')!.addEventListener('click', () => {
+    sent.hidden = true;
+    form.hidden = false;
+    control('name').focus();
+  });
+</script>
+
+<style>
+  .contact { background: var(--ink); padding: clamp(1.25rem, 2.6vw, 2.5rem); display: grid; }
+  form:not([hidden]) { display: flex; flex-direction: column; gap: 1.1rem; }
+  .field { display: grid; gap: 0.45rem; }
+  .field:nth-child(3) { flex: 1; grid-template-rows: auto 1fr auto; }
+  label { font: 700 1.0625rem/1.3 var(--script); }
+  input, textarea { width: 100%; padding: 0.8rem 0.9rem 0.7rem; border: 3px solid var(--paper); border-radius: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.4 var(--script); }
+  textarea { resize: vertical; min-height: 11rem; }
+  [aria-invalid='true'] { border-color: var(--cue); }
+  .error, .status { font: 1rem/1.4 var(--script); color: var(--cue-text); }
+  .error:empty, .status:empty { display: none; }
+  button { min-height: 4.5rem; padding: 0.4rem 1.5rem 0.5rem; background: var(--blood); font: clamp(2.25rem, 3.4vw, 3rem)/1 var(--poster); text-align: left; transition: background-color 0.18s, color 0.18s; }
+  button:hover { background: var(--paper); color: var(--ink); }
+  button[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+  .sent:not([hidden]) { display: grid; gap: 1.5rem; align-content: center; justify-items: start; outline: 0; }
+  .sent h2 { font-size: clamp(3.5rem, 6.5vw, 7rem); }
+  .sent p { max-width: 30rem; font: 1.125rem/1.5 var(--script); }
+</style>

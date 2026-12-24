@@ -4,17 +4,16 @@ import Base from '../../layouts/Base.astro';
 import ProjectImage from '../../components/ProjectImage.astro';
 import { projects, projectUrl } from '../../data/projects';
 ---
-<Base title="misc" description="The vicsin archive: a play, two screenplays and two novellas.">
+<Base title="misc" description="The vicsin archive: a play, two short films and two novellas.">
   <div class="stock sheet">
     <header class="masthead">
       <h1>misc</h1>
-      <p>Miscellaneous, as in: a play, two screenplays, two novellas. Productions, experiments and other things that refused to stay in the drawer.</p>
     </header>
     <ol class="programme">
-      {projects.map((project, i) => (
-        <li class={`cell c${(i % 5) + 1}`}>
+      {projects.map((project) => (
+        <li class="cell">
           <a href={projectUrl(project)}>
-            <div class="image"><ProjectImage project={project} sizes="(min-width: 900px) 55vw, 100vw" /></div>
+            <div class="image"><ProjectImage project={project} sizes="(min-width: 800px) 55vw, 100vw" /></div>
             <div class="text">
               <h2 class="title">{project.title}</h2>
               <p class="category">{project.category}</p>
@@ -33,49 +32,33 @@ import { projects, projectUrl } from '../../data/projects';
 
 <style>
   .sheet { padding: clamp(1.5rem, 3vw, 3rem) var(--gutter) clamp(3rem, 6vw, 6rem); }
-  .masthead { display: flex; align-items: end; justify-content: space-between; gap: 1rem 3rem; flex-wrap: wrap; padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem); }
+  .masthead { padding-bottom: clamp(1.25rem, 2.5vw, 2.25rem); }
   h1 { font-size: clamp(9rem, 31vw, 32rem); line-height: 0.74; text-transform: none; color: var(--blood); margin-left: -0.03em; padding-top: 0.06em; }
-  .masthead p { flex: 0 1 25rem; font: 1.0625rem/1.45 var(--script); }
 
-  .programme { --rule: 3px solid var(--ink); display: grid; grid-template-columns: repeat(12, 1fr); border: var(--rule); }
-  .cell { min-width: 0; }
-  a { display: flex; flex-direction: column; height: 100%; text-decoration: none; transition: background-color 0.18s, color 0.18s; }
+  /* One project per row. Picture width and side change so the sheet keeps its uneven rhythm. */
+  .programme { --rule: 3px solid var(--ink); border: var(--rule); }
+  .cell + .cell { border-top: var(--rule); }
+  a { --picture: 7fr; --text: 5fr; display: grid; grid-template-columns: minmax(0, var(--picture)) minmax(0, var(--text)); text-decoration: none; transition: background-color 0.18s, color 0.18s; }
   a:hover, a:focus-visible { background: var(--ink); color: var(--paper); }
   a:focus-visible { outline-offset: -8px; outline-color: var(--cue); }
-  .text { padding: 1.25rem 1.4rem 1.75rem; display: grid; gap: 0.75rem; align-content: start; }
-  h2 { font-size: clamp(2.75rem, 4.6vw, 5rem); }
-  .category { font: 700 1rem/1.4 var(--script); }
-  .description { display: grid; gap: 0.75rem; max-width: 38rem; font-size: 1rem; }
+  .image { position: relative; min-height: clamp(22rem, 36vw, 36rem); border-right: var(--rule); }
+  .image :global(.picture) { position: absolute; inset: 0; }
+  .text { padding: clamp(1.5rem, 2.6vw, 2.75rem); display: grid; gap: 1rem; align-content: end; }
+  h2 { font-size: clamp(3.25rem, 7.4vw, 8.5rem); line-height: 0.84; }
+  .category { font: 700 1.0625rem/1.4 var(--script); }
+  .description { display: grid; gap: 0.75rem; max-width: 38rem; }
 
-  .c1 { grid-column: 1 / 9; grid-row: 1 / 3; border-right: var(--rule); }
-  .c1 .image { flex: 1 1 auto; min-height: 24rem; height: 0; }
-  .c1 h2 { font-size: clamp(4rem, 9.6vw, 11rem); line-height: 0.82; }
-  .c1 .description { grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: none; }
-  .c2 { grid-column: 9 / 13; grid-row: 1 / 3; background: var(--blood); color: var(--paper); }
-  .c2 .image { aspect-ratio: 1; }
-  .c3 { grid-column: 1 / 13; border-block: var(--rule); }
-  .c3 a { flex-direction: row-reverse; }
-  .c3 .image { border-left: var(--rule); flex: 0 0 41.666%; min-height: 26rem; height: auto; position: relative; }
-  .c3 .image :global(.picture) { position: absolute; inset: 0; }
-  .c3 .text { flex: 1; align-content: end; padding-top: 2.5rem; }
-  .c3 h2 { font-size: clamp(3.5rem, 8vw, 9rem); line-height: 0.82; }
-  .c4 { grid-column: 1 / 5; border-right: var(--rule); }
-  .c4 .image { aspect-ratio: 4 / 5; }
-  .c5 { grid-column: 5 / 10; border-right: var(--rule); }
-  .c5 .image { aspect-ratio: 1; }
-  .empty { grid-column: 10 / 13; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 1.4rem;
-    background: repeating-linear-gradient(135deg, transparent 0 15px, rgb(12 11 10 / 0.09) 15px 17px); font: 1rem/1.45 var(--script); }
-  .big { font: clamp(2.75rem, 4.4vw, 5rem) / 0.9 var(--poster); text-transform: uppercase; color: var(--blood); }
+  .cell:nth-child(even) a { --picture: 5fr; --text: 7fr; grid-template-columns: minmax(0, var(--text)) minmax(0, var(--picture)); }
+  .cell:nth-child(even) .image { order: 2; border-right: 0; border-left: var(--rule); }
+  .cell:nth-child(2) { background: var(--blood); color: var(--paper); }
 
-  @media (max-width: 899px) {
-    .cell { grid-column: 1 / -1; grid-row: auto; border: 0; }
-    .cell + .cell { border-top: var(--rule); }
-    .c1 .image { min-height: 0; height: auto; flex: none; aspect-ratio: 4 / 3; }
-    .c1 .description { grid-template-columns: 1fr; gap: 0.75rem; }
-    .c3 a { flex-direction: column; } .c3 .image { border-left: 0; flex: none; min-height: 0; aspect-ratio: 4 / 3; }
-    .c3 .text { padding-top: 1.25rem; }
-    .c2 .image, .c4 .image, .c5 .image { aspect-ratio: 4 / 3; }
-    .cell h2 { font-size: clamp(3.25rem, 14vw, 6rem); }
-    .empty { min-height: 16rem; }
+  .empty { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; padding: clamp(1.5rem, 2.6vw, 2.75rem);
+    background: repeating-linear-gradient(135deg, transparent 0 15px, rgb(12 11 10 / 0.09) 15px 17px); font: 1.0625rem/1.45 var(--script); }
+  .big { max-width: 12ch; font: clamp(3rem, 6.4vw, 7rem) / 0.88 var(--poster); text-transform: uppercase; color: var(--blood); }
+
+  @media (max-width: 799px) {
+    a, .cell:nth-child(even) a { grid-template-columns: minmax(0, 1fr); }
+    .image, .cell:nth-child(even) .image { order: 0; min-height: 0; aspect-ratio: 4 / 3; border: 0; }
+    h2 { font-size: clamp(3.25rem, 14vw, 6rem); }
   }
 </style>
