@@ -48,9 +48,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const update = (index: number) => {
       const text = visible() === 1 ? `${index + 1} of ${frames.length}` : `${index + 1} to ${index + visible()} of ${frames.length}`;
       if (count.textContent !== text) count.textContent = text;
-      // aria-disabled rather than disabled, so keyboard focus is not lost at either end.
-      buttons[0].setAttribute('aria-disabled', String(index <= 0));
-      buttons[1].setAttribute('aria-disabled', String(index >= last()));
     };
     const read = () => {
       const atEnd = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 4;
@@ -58,7 +55,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
       update(target);
     };
     buttons.forEach((button) => button.addEventListener('click', () => {
-      target = Math.max(0, Math.min(last(), target + Number(button.dataset.step)));
+      // Past either end, the film rewinds to the other one.
+      target += Number(button.dataset.step);
+      if (target > last()) target = 0;
+      else if (target < 0) target = last();
       strip.scrollTo({ left: target * width(), behavior: smooth });
       update(target);
     }));
@@ -86,7 +86,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .next { right: calc(var(--side) / 2 - 1.625rem); }
   button svg { width: 1.9rem; fill: none; stroke: currentColor; stroke-width: 3; }
   @media (hover: hover) { button:hover { background: var(--paper); color: var(--ink); } }
-  button[aria-disabled='true'] { background: #5b1013; color: #a8605d; cursor: default; }
   .reel :focus-visible { outline-color: var(--paper); }
 
   .strip { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 var(--side); }
@@ -107,7 +106,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .reel { --side: 1.75rem; }
     .stage { --shown: 1; }
     button { width: 3rem; height: 4.5rem; border: 2px solid var(--paper); }
-    button[aria-disabled='true'] { border-color: #a8605d; }
     .previous { left: 0.5rem; }
     .next { right: 0.5rem; }
     h2 { width: 100%; }
