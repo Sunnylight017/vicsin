@@ -129,6 +129,8 @@ export const projects: Project[] = [
       { label: 'The Girl', value: 'Kristina Angelova' },
       { label: 'The Man', value: 'Yavor Kunovski' },
       { label: 'Tough Guy', value: 'Mihail Hage' },
+      { label: 'Passenger 1', value: 'Tony Pashova' },
+      { label: 'Passenger 2', value: 'Borislav Vassilev' },
     ],
     notes: ['The film was shot over four days.'],
   },
