@@ -34,7 +34,7 @@ export const navigation = [
  */
 export const channels: { label: string; text: string; url: string; placeholder: string }[] = [
   { label: 'Email', text: '', url: '', placeholder: 'Use the form above. We read everything.' },
-  { label: 'Instagram', text: '', url: '', placeholder: 'Handle to be announced.' },
+  { label: 'Instagram', text: '@vicsin.productions', url: 'https://www.instagram.com/vicsin.productions/', placeholder: 'Handle to be announced.' },
   { label: 'YouTube', text: '@vicsin.official', url: 'https://www.youtube.com/@vicsin.official', placeholder: 'Channel to be announced.' },
-  { label: 'Elsewhere', text: '', url: '', placeholder: 'Other lines to be connected.' },
+  { label: 'Facebook', text: 'vicsin', url: 'https://www.facebook.com/profile.php?id=61596075763380', placeholder: 'Page to be announced.' },
 ];

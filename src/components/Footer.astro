@@ -17,6 +17,7 @@ const social = channels.filter(({ url }) => url.startsWith('http'));
   footer { display: grid; grid-template-columns: auto 1fr minmax(0, 21rem); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding: 3rem var(--gutter) 2.5rem; background: var(--ink); font: 1rem/1.5 var(--script); }
   .mark { font: 2.5rem/1 var(--poster); letter-spacing: 0.035em; }
   address { font-style: normal; }
+  address p:not(:has(a)) { padding: 0.5rem 0; }
   a { display: inline-block; padding: 0.5rem 0; text-underline-offset: 0.25em; }
   a:hover { color: var(--cue-text); }
   .disclaimer { color: var(--ash); }
