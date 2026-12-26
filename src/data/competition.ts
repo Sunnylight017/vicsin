@@ -15,8 +15,8 @@ export const organizer = {
   name: 'SIN AND SUN Ltd',
   legalForm: 'Limited liability company (Ltd)',
   registrationNumber: '206033757',
-  registeredAddress: '',
-  representative: '',
+  registeredAddress: 'Maria Luisa Blvd. 116A, Sofia, Bulgaria',
+  representative: 'Yavor Alipiev',
   email: 'hello@vicsin.eu',
 };
 
