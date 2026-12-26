@@ -1,0 +1,91 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { paths } from '../../data/competition';
+import { identity, mail, type Section } from '../../lib/legal';
+
+const sections: Section[] = [
+  { title: 'The parties', body: `
+<p>This agreement is between the person who sends the <a href="${paths.permission}">distribution permission form</a> (“you”) and SIN AND SUN, which works under the creative brand Vicsin (“Vicsin”, “we”):</p>
+${identity}
+<p>It starts when we receive your completed form. If you are 16 or 17, it starts only when your parent or legal guardian has also agreed in the <a href="${paths.guardian}">consent form</a>.</p>` },
+
+  { title: 'Separate and optional', body: `
+<p>This agreement is not part of entering the competition. You can enter, be nominated and win without it. It has no effect on how a film is judged.</p>
+<p>In the form you choose which of two permissions to give: online, cinema, or both. We have only the permissions you tick.</p>` },
+
+  { title: 'Copyright stays with you', body: `
+<p>You keep the ownership and copyright of your film. This agreement transfers neither. It gives us a limited licence, described below, and we have no rights beyond it.</p>
+<p>The licence is <strong>non-exclusive</strong>: you can show, publish, license or sell the film anywhere, to anyone, at any time, without asking us.</p>` },
+
+  { title: 'Online permission', body: `
+<p>If you tick the online permission, we may:</p>
+<ul>
+  <li>publish the full film on vicsin.eu and on Vicsin’s official channels, such as YouTube, Instagram and Facebook;</li>
+  <li>use approved excerpts and still images from the film to promote the film, the competition and its screenings, on those channels, in the press and in printed material;</li>
+  <li>name the film and its makers when we do so.</li>
+</ul>
+<p>“Approved” means that you supplied the excerpt or image for this purpose, or agreed to it by email.</p>
+<p>Before we publish the full film, we tell you by email at least 14 days ahead. If the date would harm a festival premiere or another release, tell us and we will postpone it.</p>` },
+
+  { title: 'Cinema permission', body: `
+<p>If you tick the cinema permission, we may show the film at public screenings in Bulgaria that we organise alone or with a partner, for example in a cinema in Sofia. We may name the film in the programme and the publicity for the screening.</p>
+<p>We tell you the date and place by email at least 14 days ahead, and whether tickets will be sold. You may decline a particular screening within 7 days after that email, without giving a reason.</p>` },
+
+  { title: 'Territory and duration', body: `
+<ul>
+  <li><strong>Online:</strong> worldwide, because the internet has no borders.</li>
+  <li><strong>Cinema screenings:</strong> Bulgaria only.</li>
+  <li><strong>Duration:</strong> 3 years from the start of this agreement. It does not renew by itself.</li>
+</ul>
+<p>When the licence ends, we remove the full film from our channels within 14 days. Older posts and printed material that mention the film or contain approved excerpts do not have to be withdrawn, but we do not use them again.</p>` },
+
+  { title: 'What we may not do', body: `
+<ul>
+  <li>Sell or rent the film, or license it to others. We may pass it to a cinema, a partner or an online platform only as far as they need it for the uses described here.</li>
+  <li>Change, shorten or re-edit it. We may convert the file to another format and, when needed, add an age rating or a content warning before it.</li>
+  <li>Use it to advertise unrelated products or to support a political cause.</li>
+  <li>Use it to train artificial intelligence systems, or allow others to do so.</li>
+</ul>
+<p>Online platforms apply their own terms to what is published on them, and may show their own advertising.</p>` },
+
+  { title: 'Credit', body: `
+<p>We credit the film with its title, the director and the other makers as you give them to us. If a credit is wrong, tell us and we will correct it wherever we reasonably can.</p>` },
+
+  { title: 'No guarantee', body: `
+<p>We decide which films to promote. The licence gives us the possibility to publish or screen your film, not the duty. Neither entering the competition nor accepting this agreement guarantees online publication or a cinema screening.</p>` },
+
+  { title: 'Payment', body: `
+<p>You give this licence free of charge, in return for the possible promotion of your film. You pay us nothing either.</p>
+<p>If we intend to sell tickets for a screening, we tell you so in the email about that screening. Any share of the income has to be agreed in writing beforehand. Rights to remuneration that the law does not allow anyone to give up are not affected.</p>` },
+
+  { title: 'What you confirm', body: `
+<ul>
+  <li>You own the film, or everyone who holds rights in it has authorised you to grant this licence.</li>
+  <li>The permissions for music, performances, images and other material in the film cover the uses you have ticked.</li>
+  <li>The film does not infringe anybody’s rights.</li>
+</ul>
+<p>If any of this changes, tell us at once. If music in the film is managed by a collective society, please tell us before a screening, so that we can arrange the public performance licence that the organiser needs.</p>` },
+
+  { title: 'Ending the permission', body: `
+<p>You can withdraw either permission at any time, without a reason, by writing to ${mail}. We then stop new uses, and remove the full film from our channels within 14 days. A screening that has already been announced to the public may still take place if it is less than 30 days away, unless there is a serious reason against it, such as a claim over the rights.</p>
+<p>We can end the agreement at any time by email, with the same effect.</p>` },
+
+  { title: 'Responsibility', body: `
+<p>Each side is responsible for the harm it causes the other by breaking this agreement, to the extent that it is at fault. We are not responsible for what third parties do with a film that is publicly available, but we will help you with reasonable steps, such as reporting a copy to a platform.</p>
+<p>Nothing here limits responsibility for intent or gross negligence, or any other responsibility that the law does not allow the parties to exclude.</p>` },
+
+  { title: 'General', body: `
+<p>The <a href="${paths.privacy}">Competition Privacy Policy</a> explains how we use your personal data. This agreement can be changed only if both sides agree in writing. Email is enough.</p>
+<p>Before we publish or screen a film, we may ask you to sign a paper or electronic copy of this agreement, on the same terms.</p>
+<p>Bulgarian law applies, and disputes that we cannot settle between us go to the competent court in Bulgaria. If you are a consumer, you keep the protection of the mandatory rules of the country where you live and the right to use the courts there, when the law provides it. If one part of the agreement is invalid, the rest stays in force.</p>` },
+];
+---
+<Legal title="Distribution and Screening Agreement" description="The optional, non-exclusive licence for promoting, publishing and screening films from the Vicsin Horror Short Film Competition." sections={sections}
+  related={[
+    { label: 'Give permission for your film', href: paths.permission },
+    { label: 'Competition Rules', href: paths.rules },
+    { label: 'Back to the competition', href: paths.landing },
+  ]}>
+  <p>Vicsin would like to show selected films from the competition online and in cinemas in Bulgaria. That happens only with your permission. The film remains yours, and you can enter the competition without agreeing to any of this.</p>
+  <p><a class="scratch-link" href={paths.permission}>Give permission for your film</a></p>
+</Legal>

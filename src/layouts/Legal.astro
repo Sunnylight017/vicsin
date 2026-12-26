@@ -1,0 +1,62 @@
+---
+/** A legal document: contents on the left, numbered sections on the right. */
+import Base from './Base.astro';
+import { documentsUpdated } from '../data/competition';
+import type { Section } from '../lib/legal';
+
+interface Props { title: string; description: string; sections: Section[]; related: { label: string; href: string }[] }
+const { title, description, sections, related } = Astro.props;
+const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base title={title} description={description}>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <p class="updated">Last updated: {documentsUpdated}</p>
+      <div class="lead"><slot /></div>
+    </header>
+    <nav aria-label="Contents">
+      <ol>{sections.map((section) => <li><a href={`#${id(section.title)}`}>{section.title}</a></li>)}</ol>
+    </nav>
+    <div class="text">
+      {sections.map((section, i) => (
+        <section id={id(section.title)}>
+          <h2>{i + 1}. {section.title}</h2>
+          <Fragment set:html={section.body} />
+        </section>
+      ))}
+      <aside aria-label="Related pages">
+        {related.map(({ label, href }) => <a class="scratch-link" href={href}>{label}</a>)}
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 5rem); padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 7vw, 7rem); }
+  header { grid-column: 1 / -1; }
+  h1 { font-size: clamp(3.75rem, 9.5vw, 10rem); line-height: 0.84; max-width: 14ch; }
+  .updated { margin-top: 1.5rem; font: 1rem/1.4 var(--script); color: var(--ash); }
+  .lead { margin-top: 1rem; max-width: 40rem; font-size: 1.1875rem; display: grid; gap: 1rem; }
+  nav { align-self: start; position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow: auto; }
+  nav ol { counter-reset: item; font: 1rem/1.35 var(--script); }
+  nav li { counter-increment: item; }
+  nav a { display: grid; grid-template-columns: 2.2em 1fr; padding: 0.35rem 0; text-decoration: none; }
+  nav a::before { content: counter(item) '.'; color: var(--cue-text); }
+  nav a:hover { text-decoration: underline; text-decoration-color: var(--cue); text-underline-offset: 0.3em; }
+  .text { max-width: 42rem; }
+  .text section { scroll-margin-top: 2rem; }
+  .text section + section { margin-top: 3.25rem; }
+  .text :global(h2) { font-size: clamp(2.125rem, 3vw, 2.75rem); line-height: 1; margin-bottom: 1.1rem; }
+  .text :global(p + p), .text :global(ul + p), .text :global(p + ul) { margin-top: 0.9rem; }
+  .text :global(section li) { position: relative; padding-left: 1.4rem; }
+  .text :global(section li + li) { margin-top: 0.45rem; }
+  .text :global(section li::before) { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--cue); }
+  .text :global(section a) { text-decoration-color: var(--cue); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .text :global(mark) { background: none; color: var(--cue-text); font: 700 1em/1.4 var(--script); }
+  aside { display: grid; justify-items: start; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 2px solid var(--paper); }
+  @media (max-width: 799px) {
+    article { grid-template-columns: minmax(0, 1fr); }
+    nav { position: static; max-height: none; }
+  }
+</style>

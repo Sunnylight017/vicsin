@@ -6,16 +6,17 @@ import '@fontsource/libre-caslon-text/latin-400.css';
 import '@fontsource/libre-caslon-text/latin-400-italic.css';
 import '../styles/global.css';
 import leagueGothic from '@fontsource-variable/league-gothic/files/league-gothic-latin-wdth-normal.woff2?url';
+import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import poster from '../assets/walden-poster.png';
 import { site } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-interface Props { title?: string; description?: string }
-const { title, description = site.description } = Astro.props;
+interface Props { title?: string; description?: string; /** Shown when the page is shared. */ card?: ImageMetadata }
+const { title, description = site.description, card: picture = poster } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | independent theatre, film and literature`;
-const card = await getImage({ src: poster, width: 1200, format: 'jpg' });
+const card = await getImage({ src: picture, width: 1200, format: 'jpg' });
 ---
 <!doctype html>
 <html lang="en">

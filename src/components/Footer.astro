@@ -1,5 +1,5 @@
 ---
-import { channels, site } from '../data/site';
+import { channels, legalPages, site } from '../data/site';
 const social = channels.filter(({ url }) => url.startsWith('http'));
 ---
 <footer>
@@ -12,6 +12,7 @@ const social = channels.filter(({ url }) => url.startsWith('http'));
     ))}
   </address>
   <p class="disclaimer">Any resemblance to an established production company is purely aspirational.</p>
+  <nav aria-label="Legal"><ul>{legalPages.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul></nav>
 </footer>
 <style>
   footer { display: grid; grid-template-columns: auto 1fr minmax(0, 21rem); gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: end; padding: 3rem var(--gutter) 2.5rem; background: var(--ink); font: 1rem/1.5 var(--script); }
@@ -21,5 +22,7 @@ const social = channels.filter(({ url }) => url.startsWith('http'));
   a { display: inline-block; padding: 0.5rem 0; text-underline-offset: 0.25em; }
   a:hover { color: var(--cue-text); }
   .disclaimer { color: var(--ash); }
+  nav { grid-column: 1 / -1; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 2rem; }
   @media (max-width: 860px) { footer { grid-template-columns: 1fr; } }
 </style>

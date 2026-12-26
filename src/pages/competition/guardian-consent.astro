@@ -1,0 +1,13 @@
+---
+import FormPage from '../../layouts/FormPage.astro';
+import { paths } from '../../data/competition';
+---
+<FormPage form="guardian" title="Parent or guardian consent" heading="Parent or guardian consent" description="Consent for participants aged 16 or 17 in the Vicsin Horror Short Film Competition.">
+  <p>For the parent or legal guardian of a participant aged 16 or 17. The entry is not final until we receive this form.</p>
+  <p>We may write to you to confirm the consent.</p>
+  <a class="scratch-link" href={paths.rules}>Read the competition rules</a>
+  <Fragment slot="sent">
+    <h2>Consent received</h2>
+    <p>Thank you. We will match it with the participant’s application and write to you if we need anything else. You can contact us at any time if you change your mind.</p>
+  </Fragment>
+</FormPage>
