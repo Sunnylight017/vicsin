@@ -5,16 +5,16 @@
  */
 export const competition = {
   /** The year of the deadline, nominations and winner, e.g. '2027'. */
-  year: '',
+  year: '2027',
   prize: '$500 USD',
   maxMinutes: 15,
 };
 
 /** Legal details of the organiser. Fill in from the official registration. */
 export const organizer = {
-  name: 'SIN AND SUN',
-  legalForm: '',
-  registrationNumber: '',
+  name: 'SIN AND SUN Ltd',
+  legalForm: 'Limited liability company (Ltd)',
+  registrationNumber: '206033757',
   registeredAddress: '',
   representative: '',
   email: 'hello@vicsin.eu',
