@@ -1,0 +1,27 @@
+---
+/** A heading and a short explanation beside one of the competition forms. */
+import Base from './Base.astro';
+import CompetitionForm from '../components/CompetitionForm.astro';
+import type { FormName } from '../lib/competition';
+
+interface Props { title: string; heading: string; description: string; form: FormName }
+const { title, heading, description, form } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section>
+    <div class="intro">
+      <h1>{heading}</h1>
+      <div class="lead"><slot /></div>
+    </div>
+    <CompetitionForm form={form}>
+      <slot name="sent" slot="sent" />
+      <slot name="closed" slot="closed" />
+    </CompetitionForm>
+  </section>
+</Base>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem clamp(2.5rem, 6vw, 7rem); padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 7vw, 7rem); }
+  h1 { font-size: clamp(4.5rem, 11vw, 12rem); line-height: 0.82; margin-left: -0.01em; }
+  .lead { display: grid; gap: 1rem; justify-items: start; margin-top: 2rem; max-width: 32rem; font-size: 1.125rem; }
+  @media (max-width: 899px) { section { grid-template-columns: minmax(0, 1fr); } }
+</style>

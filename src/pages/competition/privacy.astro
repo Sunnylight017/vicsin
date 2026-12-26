@@ -1,0 +1,73 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { paths } from '../../data/competition';
+import { complaint, identity, mail, processors, rights, transfers, type Section } from '../../lib/legal';
+
+const sections: Section[] = [
+  { title: 'Who is responsible', body: `
+<p>SIN AND SUN, the organiser of the competition, is the controller of your personal data. Vicsin is its creative brand.</p>
+${identity}
+<p>For any question or request about your data, write to ${mail}.</p>` },
+
+  { title: 'What we collect', body: `
+<ul>
+  <li><strong>From the application:</strong> your name, email address, country of residence, whether you are 16 or 17 or over 18, details about the film, and the confirmations you gave.</li>
+  <li><strong>From participants aged 16 or 17:</strong> also the name and email address of a parent or legal guardian.</li>
+  <li><strong>From the parent or guardian:</strong> name, email address, relationship to the participant, and the consent.</li>
+  <li><strong>From the distribution permission form, if you use it:</strong> your name, email address, age group, the film title and the permissions you gave.</li>
+  <li><strong>Later:</strong> the film itself with the people who appear in it or are credited, our correspondence, and the assessment by the selection panel.</li>
+  <li><strong>From the winner:</strong> the details needed to pay the prize, deliver the trophy and meet tax duties.</li>
+</ul>
+<p>We record the date and time when a form is received. We do not ask for identity documents in the forms, and we do not need sensitive information such as data about your health or beliefs. Please do not send it.</p>
+<p>If you give us data about somebody else, such as a parent or a member of your crew, please show them this policy.</p>` },
+
+  { title: 'Why we use it', body: `
+<ul>
+  <li><strong>To run the competition:</strong> to handle your application, send instructions, judge the film and award the prize. The legal basis is the agreement you enter into with us (Article 6(1)(b) GDPR).</li>
+  <li><strong>To confirm the consent of a parent or guardian</strong> and to contact them. The basis is our legitimate interest in making sure that a minor’s entry is valid (Article 6(1)(f)).</li>
+  <li><strong>To announce the nominees and the winner:</strong> film title, names of the participant and director, and country. The basis is our legitimate interest, and that of the public, in an open and credible result (Article 6(1)(f)).</li>
+  <li><strong>To use a film under the Distribution and Screening Agreement,</strong> if you accept it. The basis is that separate agreement (Article 6(1)(b)).</li>
+  <li><strong>To meet legal duties,</strong> such as accounting and tax for the prize (Article 6(1)(c)).</li>
+  <li><strong>To prevent abuse and to handle claims.</strong> The basis is our legitimate interest in protecting the competition and our rights (Article 6(1)(f)).</li>
+</ul>
+<p>The fields that are not marked optional are needed to take part. Without them we cannot accept the entry. We do not use your data for marketing, we do not sell it, and no decision about you is made by automated means alone.</p>` },
+
+  { title: 'How it is processed', body: `
+<p>The forms on this site are sent to our mailbox as email. The website itself keeps no database of entries. We tell you separately where to deliver the film and which service is used for that.</p>
+<p>Connections to the site are encrypted, and only people who work on the competition have access to the entries.</p>` },
+
+  { title: 'Who has access', body: `
+<p>Inside the organisation, only the people who run the competition see your data.</p>
+<p><strong>The selection panel</strong> receives the film, with whatever credits it contains, and the information about it, such as title, synopsis, duration and language. We do not give the panel your email address or the details of a parent or guardian.</p>
+<p><strong>Companies that provide services to us</strong> handle data on our behalf:</p>
+${processors}
+<p>We also share data with banks, delivery companies, accountants and public authorities where this is needed for the prize or required by law. The names of the nominees and the winner are public.</p>` },
+
+  { title: 'Transfers outside the EU', body: transfers },
+
+  { title: 'How long we keep it', body: `
+<ul>
+  <li><strong>Entries that do not win,</strong> including the films: up to 6 months after the winner is announced. A film with a distribution permission is kept for as long as that permission lasts.</li>
+  <li><strong>Withdrawn or lapsed entries:</strong> the films are deleted within 30 days, the correspondence up to 6 months after the winner is announced.</li>
+  <li><strong>Records of the prize:</strong> for as long as Bulgarian accounting and tax law requires, which can be up to 10 years.</li>
+  <li><strong>Distribution permissions:</strong> for the term of the licence and 5 years after it, the general limitation period for claims in Bulgaria.</li>
+  <li><strong>The published list of nominees and winners:</strong> stays public as a record of the competition. You can object to this at any time.</li>
+</ul>
+<p>We may keep particular data for longer if a dispute or a legal duty requires it, and only until that is over.</p>` },
+
+  { title: 'Participants under 18', body: `
+<p>Participants must be at least 16. For participants aged 16 or 17 we collect only what we need to confirm that a parent or legal guardian agrees. The participant and the parent or guardian can both use the rights below. If we learn that somebody under 16 has applied, we delete the application.</p>` },
+
+  { title: 'Your rights', body: rights },
+  { title: 'Complaints', body: complaint },
+  { title: 'Changes to this policy', body: `<p>If we change how we use personal data, we update this page and its date. If the change matters for data we already have, we email the people it concerns.</p>` },
+];
+---
+<Legal title="Competition Privacy Policy" description="How personal data is used in the Vicsin Horror Short Film Competition." sections={sections}
+  related={[
+    { label: 'Competition Rules', href: paths.rules },
+    { label: 'Privacy policy of the whole website', href: '/privacy/' },
+    { label: 'Back to the competition', href: paths.landing },
+  ]}>
+  <p>This policy covers the competition only. The <a href="/privacy/">general privacy policy</a> covers the rest of the website.</p>
+</Legal>

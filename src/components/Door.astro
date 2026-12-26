@@ -1,0 +1,30 @@
+---
+/** A door left ajar: red light on the floor, and the shadow of whoever is behind it. */
+---
+<svg viewBox="0 0 700 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8372d" /><stop offset="0.3" stop-color="#8f1d1c" /><stop offset="0.72" stop-color="#4d0f10" /><stop offset="1" stop-color="#0c0b0a" />
+    </linearGradient>
+    <linearGradient id="gap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a1518" /><stop offset="0.55" stop-color="#c8372d" /><stop offset="1" stop-color="#d8493a" />
+    </linearGradient>
+    <clipPath id="doorway"><path d="M318 90 L402 90 L402 640 L318 640 Z" /></clipPath>
+    <clipPath id="floor"><path d="M318 640 L402 640 L640 1000 L60 1000 Z" /></clipPath>
+  </defs>
+  <path d="M318 90 L402 90 L402 640 L318 640 Z" fill="url(#gap)" />
+  <path d="M318 640 L402 640 L640 1000 L60 1000 Z" fill="url(#spill)" />
+  <!-- The door itself, opening towards us. -->
+  <path d="M402 90 L560 44 L560 720 L402 640 Z" fill="#141211" />
+  <path d="M402 90 L560 44 L560 720 L402 640 Z" fill="none" stroke="#2b2724" stroke-width="2" />
+  <circle cx="424" cy="384" r="6" fill="#3a3430" />
+  <!-- Somebody in the light, and a shadow that is longer than it should be. -->
+  <g clip-path="url(#doorway)" fill="#0c0b0a">
+    <path transform="rotate(9 371 262)" d="M371 214c10 0 16 10 15 24-1 15-7 29-15 29s-14-14-15-29c-1-14 5-24 15-24Z" />
+    <path d="M365 258h13l1 20c3 7 17 9 23 15 7 7 9 24 10 46l6 150c0 12 0 26-3 38h-6l-3-36-9-118-3 74 2 193h-20l-5-178-6 178h-20l3-193-4-74-7 118-4 40-3 22-4-1 1-22-3 20-4-1 2-58 7-152c1-22 4-39 11-46 6-6 20-8 23-15Z" />
+  </g>
+  <g clip-path="url(#floor)">
+    <path fill="#0c0b0a" d="M345 640h46l30 122c34 12 46 32 52 62l52 176H430l-22-92 8 92H270l10-92-24 92H190l44-176c6-30 18-50 52-62Z" />
+  </g>
+</svg>
+<style>svg { display: block; width: 100%; height: 100%; }</style>

@@ -1,0 +1,17 @@
+---
+import FormPage from '../../layouts/FormPage.astro';
+import { paths } from '../../data/competition';
+---
+<FormPage form="permission" title="Distribution and screening permission" heading="Distribution permission" description="Optional permission for Vicsin to promote, publish or screen a film from the competition.">
+  <p>This form is optional and separate from entering the competition. It lets Vicsin promote your film, publish it online or show it in a cinema in Bulgaria. You choose which.</p>
+  <p>Whether you fill it in has no effect on how your film is judged. Giving permission does not guarantee publication or a screening.</p>
+  <a class="scratch-link" href={paths.agreement}>Read the agreement</a>
+  <Fragment slot="sent">
+    <h2>Permission received</h2>
+    <p>Thank you. We will write to you before we publish or screen the film. Your film stays yours.</p>
+    <div data-minor hidden>
+      <p>Because you are under 18, this permission counts only once your parent or legal guardian has agreed to it. Please ask them to fill in this form and tick the last box:</p>
+      <a class="scratch-link" href={paths.guardian}>Parent or guardian consent</a>
+    </div>
+  </Fragment>
+</FormPage>

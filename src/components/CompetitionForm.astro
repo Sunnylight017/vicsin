@@ -1,0 +1,171 @@
+---
+import { closesAt } from '../data/competition';
+import { forms, type FormName } from '../lib/competition';
+
+interface Props { form: FormName }
+const { form } = Astro.props;
+const { fields, send } = forms[form];
+const link = (label: string) =>
+  label.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1<span class="hidden"> (opens in a new tab)</span></a>');
+const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `${name}-error`].filter(Boolean).join(' ');
+---
+<div class="entry" data-form={form} data-closes={form === 'entry' && Number.isFinite(closesAt) ? closesAt : undefined}>
+  <form action="/api/competition" method="post" novalidate>
+    {fields.map((field) => {
+      const { name, label, hint, when } = field;
+      const described = describedBy(name, hint);
+      const conditional = when && { 'data-when': when[0], 'data-is': when[1], hidden: true };
+      if (field.type === 'statement') return (
+        <div class="field tick" {...conditional}>
+          <input id={name} name={name} type="checkbox" required={!field.optional} aria-describedby={described} />
+          <label for={name}><Fragment set:html={link(label)} />{field.optional && <span class="optional"> (optional)</span>}</label>
+          <p class="error" id={`${name}-error`}></p>
+        </div>
+      );
+      if (field.type === 'choice') return (
+        <fieldset class="field" {...conditional} aria-describedby={described}>
+          <legend>{label}</legend>
+          {hint && <p class="hint" id={`${name}-hint`}>{hint}</p>}
+          {field.options.map((option, i) => (
+            <div class="tick">
+              <input id={`${name}-${i}`} name={name} type="radio" value={option.value} required />
+              <label for={`${name}-${i}`}>{option.label}</label>
+            </div>
+          ))}
+          <p class="error" id={`${name}-error`}></p>
+        </fieldset>
+      );
+      return (
+        <div class="field" {...conditional}>
+          <label for={name}>{label}</label>
+          {hint && <p class="hint" id={`${name}-hint`}>{hint}</p>}
+          {field.type === 'textarea'
+            ? <textarea id={name} name={name} rows="6" required maxlength={field.max} aria-describedby={described}></textarea>
+            : <input id={name} name={name} type={field.type === 'email' ? 'email' : 'text'} required maxlength={field.max} autocomplete={field.autocomplete ?? 'off'} class:list={{ short: field.type === 'duration' }} aria-describedby={described} />}
+          <p class="error" id={`${name}-error`}></p>
+        </div>
+      );
+    })}
+    <button type="submit">{send}</button>
+    <p class="status" role="alert"></p>
+    <noscript><p>This form needs JavaScript to be sent.</p></noscript>
+  </form>
+  <div class="sent" tabindex="-1" hidden><slot name="sent" /></div>
+  <div class="closed" hidden><slot name="closed" /></div>
+</div>
+
+<script>
+  import { forms, validate, type FormName, type Values } from '../lib/competition';
+
+  const root = document.querySelector<HTMLElement>('.entry')!;
+  const name = root.dataset.form as FormName;
+  const form = root.querySelector('form')!;
+  const sent = root.querySelector<HTMLElement>('.sent')!;
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const { fields, send } = forms[name];
+
+  const close = () => { form.hidden = true; root.querySelector<HTMLElement>('.closed')!.hidden = false; };
+  if (root.dataset.closes && Date.now() >= Number(root.dataset.closes)) close();
+
+  const inputs = (field: string) => [...form.querySelectorAll<HTMLInputElement>(`[name="${field}"]`)];
+  const values = (): Values => Object.fromEntries(fields.map((f) => {
+    if (f.type === 'statement') return [f.name, inputs(f.name)[0].checked];
+    if (f.type === 'choice') return [f.name, inputs(f.name).find((i) => i.checked)?.value ?? ''];
+    return [f.name, inputs(f.name)[0].value];
+  }));
+  const isMarked = (field: string) => inputs(field)[0].getAttribute('aria-invalid') === 'true';
+  const show = (errors: Record<string, string>, only?: (field: string) => boolean) => {
+    for (const { name: field } of fields) {
+      if (only && !only(field)) continue;
+      form.querySelector(`#${field}-error`)!.textContent = errors[field] ?? '';
+      inputs(field).forEach((i) => i.setAttribute('aria-invalid', String(Boolean(errors[field]))));
+    }
+  };
+  /** Questions that depend on another answer appear with it. */
+  const reveal = () => {
+    const now = values();
+    form.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => (el.hidden = now[el.dataset.when!] !== el.dataset.is));
+    root.querySelectorAll<HTMLElement>('.sent [data-minor]').forEach((el) => (el.hidden = now.age !== '16 or 17'));
+  };
+  // Browsers can restore answers when somebody comes back to the page.
+  reveal();
+  addEventListener('pageshow', reveal);
+  form.addEventListener('input', () => { reveal(); show(validate(name, values()), isMarked); });
+
+  let sending = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    status.textContent = '';
+    const answers = values();
+    let errors = validate(name, answers);
+    const report = () => {
+      show(errors);
+      const first = fields.find((f) => errors[f.name]);
+      if (first) inputs(first.name)[0].focus();
+      return Boolean(first);
+    };
+    if (report()) return;
+
+    sending = true;
+    submit.setAttribute('aria-disabled', 'true');
+    submit.textContent = 'Sending';
+    try {
+      const response = await fetch('/api/competition', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: name, ...answers }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.ok && body.ok) {
+        form.hidden = true;
+        form.reset();
+        sent.hidden = false;
+        sent.focus();
+      } else if (response.status === 410) close();
+      else if (response.status === 422 && body.errors) {
+        errors = body.errors;
+        report();
+      } else throw new Error(String(response.status));
+    } catch {
+      status.textContent = 'Something went wrong and the form was not sent. Your answers are still here, so please try again in a moment.';
+    } finally {
+      sending = false;
+      submit.removeAttribute('aria-disabled');
+      submit.textContent = send;
+    }
+  });
+</script>
+
+<style>
+  form:not([hidden]) { display: grid; gap: 1.6rem; }
+  .field:not([hidden]) { display: grid; gap: 0.45rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  label, legend { padding: 0; font: 700 1.0625rem/1.4 var(--script); }
+  .hint { font: 1rem/1.45 var(--script); color: var(--ash); }
+  input:not([type='checkbox'], [type='radio']), textarea { width: 100%; padding: 0.8rem 0.9rem 0.7rem; border: 3px solid var(--paper); border-radius: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.4 var(--script); }
+  input.short { max-width: 9rem; }
+  textarea { resize: vertical; min-height: 9rem; }
+
+  .tick, .field.tick:not([hidden]) { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0 0.9rem; align-items: start; }
+  .tick label { font-weight: 400; padding: 0.15rem 0; }
+  .tick label :global(a) { text-underline-offset: 0.2em; text-decoration-color: var(--cue); text-decoration-thickness: 2px; }
+  .tick .error { grid-column: 2; }
+  .optional { color: var(--ash); }
+  fieldset .tick { margin-top: 0.45rem; }
+  [type='checkbox'], [type='radio'] { appearance: none; width: 1.75rem; height: 1.75rem; margin: 0; border: 3px solid var(--paper); background: transparent; cursor: pointer; display: grid; place-content: center; }
+  [type='radio'] { border-radius: 50%; }
+  [type='checkbox']::before { content: ''; width: 1.05rem; height: 0.95rem; background: var(--ink); clip-path: polygon(12% 44%, 0 60%, 42% 100%, 100% 14%, 84% 0, 39% 68%); opacity: 0; }
+  [type='checkbox']:checked { background: var(--paper); }
+  [type='radio']::before { content: ''; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--cue); opacity: 0; }
+  :checked::before { opacity: 1; }
+
+  .field [aria-invalid='true'] { border-color: var(--cue); }
+  .error, .status { font: 1rem/1.4 var(--script); color: var(--cue-text); }
+  .error:empty, .status:empty { display: none; }
+  button { min-height: 4.5rem; margin-top: 0.75rem; padding: 0.4rem 1.5rem 0.5rem; background: var(--blood); font: clamp(2.25rem, 3.4vw, 3rem)/1 var(--poster); text-align: left; transition: background-color 0.18s, color 0.18s; }
+  button:hover { background: var(--paper); color: var(--ink); }
+  button[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+  .sent:not([hidden]), .closed:not([hidden]) { display: grid; gap: 1.5rem; justify-items: start; outline: 0; }
+  .entry :global(.sent h2), .entry :global(.closed h2) { font-size: clamp(3.25rem, 6vw, 6rem); }
+  .sent, .closed { font: 1.125rem/1.55 var(--script); }
+</style>

@@ -1,0 +1,50 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../data/site';
+import { paths } from '../data/competition';
+import { identity, mail, type Section } from '../lib/legal';
+
+const sections: Section[] = [
+  { title: 'Who runs this website', body: `
+<p>vicsin.eu is the website of Vicsin, a creative brand of SIN AND SUN. In these terms, “we” and “us” mean SIN AND SUN.</p>
+${identity}
+<p>Vicsin can also be reached at ${site.phone} and at ${site.address}.</p>` },
+  { title: 'Using the website', body: `
+<p>You can visit the website free of charge and without an account. By using it you agree to these terms. If you do not agree with them, please do not use the website.</p>
+<p>The horror short film competition has its own <a href="${paths.rules}">Competition Rules</a>. If the two differ, those rules apply to the competition.</p>` },
+  { title: 'What you find here', body: `
+<p>The website presents creative projects in theatre, film and literature. We try to keep it accurate, but dates, casts, venues and plans change, and some projects are still in development. The information is general and is not a binding offer.</p>
+<p>The website does not sell anything. If tickets are offered through another website, the terms of that seller apply to the purchase.</p>` },
+  { title: 'Intellectual property', body: `
+<p>The texts, design, images, logo and other material on the website belong to us or to the people who made them, and are protected by copyright and other laws. The rights in each project belong to its authors and other rights holders.</p>
+<p>You may view the website, share links to it and quote it with the source, as the law allows. For any other use, such as copying images or republishing texts, please ask us first.</p>
+<p>If you believe that something on the website infringes your rights, write to ${mail}, say what it is and where it appears, and we will look into it promptly.</p>` },
+  { title: 'What is not allowed', body: `
+<p>You must not:</p>
+<ul>
+  <li>use the website to break the law or to infringe somebody’s rights;</li>
+  <li>send threats, hate speech, spam or harmful software through the forms;</li>
+  <li>pretend to be somebody else;</li>
+  <li>try to get around the security of the website, overload it or disrupt it;</li>
+  <li>collect personal data from the website for other purposes.</li>
+</ul>
+<p>We may block access that harms the website or other people.</p>` },
+  { title: 'What you send us', body: `
+<p>If you send us an idea, a script or a link to your work, it remains yours. We read it in order to answer you. We do not use or publish it without your agreement. Please do not send confidential material through the forms.</p>` },
+  { title: 'Links to other websites', body: `
+<p>The website links to pages we do not run, such as social networks and the websites of partners. We do not control them and are not responsible for their content or for how they handle personal data. If a link leads to something illegal or harmful, tell us and we will remove it.</p>` },
+  { title: 'Responsibility', body: `
+<p>We run the website with reasonable care, but we cannot promise that it will always be available or free of errors. As far as the law allows, we are not responsible for losses that come from relying on general information here, or from interruptions outside our control.</p>
+<p>Nothing in these terms excludes or limits responsibility for intent or gross negligence, for harm to life or health, or any other responsibility that the law does not allow us to exclude. Your rights as a consumer are not affected.</p>` },
+  { title: 'Personal data and cookies', body: `
+<p>See the <a href="/privacy/">Privacy Policy</a> and the <a href="/cookies/">Cookie Policy</a>.</p>` },
+  { title: 'General', body: `
+<p>We may update these terms. The version on this page applies from the date shown at the top.</p>
+<p>Bulgarian law applies, and disputes go to the competent court in Bulgaria. If you are a consumer in another country, you keep the protection of its mandatory rules and the right to use the courts there, when the law provides it. Please write to ${mail} first, because most problems can be solved that way.</p>
+<p>If one part of these terms is invalid, the rest stays in force.</p>` },
+];
+---
+<Legal title="Website Terms and Conditions" description="Terms for using vicsin.eu." sections={sections}
+  related={[{ label: 'Privacy Policy', href: '/privacy/' }, { label: 'Cookie Policy', href: '/cookies/' }]}>
+  <p>These terms are for everyone who visits vicsin.eu.</p>
+</Legal>

@@ -1,0 +1,29 @@
+---
+/**
+ * The site sets no cookies, so it has no consent banner. Before adding analytics,
+ * an embedded video or anything else that stores data in the browser, add a banner
+ * (accept, reject, customise) and a settings link in the footer, and update this page.
+ */
+import Legal from '../layouts/Legal.astro';
+import { mail, type Section } from '../lib/legal';
+
+const sections: Section[] = [
+  { title: 'What cookies are', body: `
+<p>Cookies are small files that a website stores in your browser. Some are needed for a website to work. Others measure visits or follow people from one website to another. The same rules cover similar techniques, such as local storage.</p>` },
+  { title: 'What this website uses', body: `
+<p><strong>None.</strong> The pages of vicsin.eu do not store cookies or similar data in your browser. We use no analytics, advertising or social media plugins.</p>
+<p>If the website is under attack, our hosting provider may briefly check that a visitor is not an automated program, and may set a strictly necessary security cookie for that. The law does not require consent for such a cookie.</p>` },
+  { title: 'Why there is no cookie banner', body: `
+<p>European Union rules require consent for cookies that are not strictly necessary. We do not use any, so there is nothing to accept or refuse.</p>` },
+  { title: 'Other websites', body: `
+<p>If you follow a link to YouTube, Instagram, Facebook or another website, that website may set its own cookies. Its own policy and settings apply there.</p>` },
+  { title: 'Your browser', body: `
+<p>You can see, block and delete cookies in the settings of your browser. Blocking them does not affect this website.</p>` },
+  { title: 'If this changes', body: `
+<p>If we ever want to use cookies that are not strictly necessary, we will first ask for your consent. You will be able to accept all, reject all or choose, and to change your mind at any time. Questions are welcome at ${mail}.</p>` },
+];
+---
+<Legal title="Cookie Policy" description="vicsin.eu does not set cookies." sections={sections}
+  related={[{ label: 'Privacy Policy', href: '/privacy/' }, { label: 'Website Terms and Conditions', href: '/terms/' }]}>
+  <p>This website does not use cookies to follow you, measure you or remember you.</p>
+</Legal>

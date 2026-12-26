@@ -1,0 +1,37 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { paths } from '../data/competition';
+import { complaint, identity, mail, processors, rights, transfers, type Section } from '../lib/legal';
+
+const sections: Section[] = [
+  { title: 'Who is responsible', body: `
+<p>SIN AND SUN, which runs vicsin.eu under its creative brand Vicsin, is the controller of your personal data.</p>
+${identity}
+<p>For any question or request about your data, write to ${mail}.</p>` },
+  { title: 'When you write to us', body: `
+<p>If you use the contact form, we receive your name, your email address and your message. If you email or phone us, we receive your address or number and whatever you tell us.</p>
+<p>We use this only to read your message and answer you. The legal basis is our legitimate interest in replying to people who contact us or, if your message is about working together, the steps you ask us to take before an agreement (Article 6(1)(f) and (b) GDPR).</p>
+<p>You do not have to give us any data. Without an email address, though, we cannot reply to a message from the form. We do not add you to a mailing list.</p>` },
+  { title: 'When you visit the website', body: `
+<p>To show you a page, our hosting provider has to handle your IP address, the address of the page, the time, and basic information about your browser and device. This keeps the website working and secure, which is our legitimate interest (Article 6(1)(f) GDPR). The provider keeps these technical records for a limited time.</p>
+<p>We use no analytics, no advertising and no tracking, and we do not build profiles of visitors. Fonts and images are loaded from our own website. The <a href="/cookies/">Cookie Policy</a> has more on this.</p>` },
+  { title: 'Social media and other links', body: `
+<p>The website only links to YouTube, Instagram, Facebook and other pages. They receive nothing about you from our website unless you follow a link. After that, their own privacy policies apply.</p>` },
+  { title: 'Who receives your data', body: `
+<p>We do not sell personal data. These companies handle it on our behalf, so that the website and our email work:</p>
+${processors}
+<p>We give data to public authorities only when the law requires it.</p>` },
+  { title: 'Transfers outside the EU', body: transfers },
+  { title: 'How long we keep it', body: `
+<p>We keep messages for up to 12 months after the last contact. If a message leads to a project or an agreement, we keep it for as long as that lasts and for the periods the law requires after that. You can ask us to delete your messages earlier.</p>` },
+  { title: 'The competition', body: `
+<p>The horror short film competition uses personal data in other ways, described in the separate <a href="${paths.privacy}">Competition Privacy Policy</a>.</p>` },
+  { title: 'Your rights', body: rights },
+  { title: 'Complaints', body: complaint },
+  { title: 'Changes to this policy', body: `<p>If the website starts to use personal data in a new way, we update this page and its date before that happens.</p>` },
+];
+---
+<Legal title="Website Privacy Policy" description="How vicsin.eu handles personal data." sections={sections}
+  related={[{ label: 'Cookie Policy', href: '/cookies/' }, { label: 'Website Terms and Conditions', href: '/terms/' }]}>
+  <p>In short: we receive only what you send us, we use it to answer you, and we do not track visitors.</p>
+</Legal>

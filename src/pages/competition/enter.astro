@@ -1,0 +1,23 @@
+---
+import FormPage from '../../layouts/FormPage.astro';
+import { paths, yearText } from '../../data/competition';
+---
+<FormPage form="entry" title="Submit your film" heading="Submit your film" description="Apply to the Vicsin Horror Short Film Competition. Entry is free.">
+  <p>This is the application. Please do not send the film yet: once we have read your application, we will email you instructions for delivering it.</p>
+  <p>Applications close on April 30, {yearText}. Entry is free.</p>
+  <a class="scratch-link" href={paths.rules}>Read the competition rules</a>
+  <Fragment slot="sent">
+    <h2>Application received</h2>
+    <p>Thank you for your interest in the Vicsin Horror Short Film Competition!</p>
+    <p>Your application has been received. The Vicsin team will contact you by email with further instructions regarding film delivery, technical specifications and the next steps.</p>
+    <div data-minor hidden>
+      <p>Because you are under 18, your entry is final only when your parent or legal guardian has given consent. Please ask them to fill in this form:</p>
+      <a class="scratch-link" href={paths.guardian}>Parent or guardian consent</a>
+    </div>
+  </Fragment>
+  <Fragment slot="closed">
+    <h2>Submissions are closed</h2>
+    <p>The deadline has passed, so we are no longer taking applications.</p>
+    <a class="scratch-link" href={paths.landing}>Back to the competition</a>
+  </Fragment>
+</FormPage>

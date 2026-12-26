@@ -1,0 +1,131 @@
+---
+import Legal from '../../layouts/Legal.astro';
+import { competition, paths } from '../../data/competition';
+import { identity, mail, year, type Section } from '../../lib/legal';
+
+const sections: Section[] = [
+  { title: 'The organiser', body: `
+<p>The Vicsin Horror Short Film Competition is organised by SIN AND SUN under its creative brand Vicsin. In these terms, “Vicsin”, “we” and “us” mean the organiser:</p>
+${identity}
+<p>By sending an application you enter into an agreement with the organiser on these terms.</p>` },
+
+  { title: 'Who can enter', body: `
+<p>The competition is open to filmmakers from any country. Entry is free: there is no fee to apply, to be judged or to receive the prize.</p>
+<p>The participant is the person who fills in the application. The participant must be at least 16 years old on the day they apply, and must be authorised to act for everyone who made the film.</p>
+<p>People who organise the competition, members of the selection panel and their close family cannot enter.</p>
+<p>You may enter more than one film. Each film needs its own application.</p>` },
+
+  { title: 'Participants aged 16 or 17', body: `
+<p>If you are 16 or 17, your parent or legal guardian must consent to your participation by sending the <a href="${paths.guardian}">consent form</a>. We may contact them to confirm it.</p>
+<p>Until we have that consent, your entry is not final and your film will not be judged. If we do not receive it before the submission deadline, or within a later period we give you in writing, the entry lapses.</p>
+<p>If a participant under 18 wins, we arrange the prize together with their parent or legal guardian.</p>` },
+
+  { title: 'The film', body: `
+<ul>
+  <li><strong>Genre:</strong> horror. The theme is completely open, and every subgenre and interpretation of horror is welcome.</li>
+  <li><strong>Duration:</strong> at most ${competition.maxMinutes} minutes, including opening and closing credits.</li>
+  <li><strong>Language:</strong> English, or another language with English subtitles.</li>
+  <li><strong>Originality:</strong> the film must be an original work, and you must have the rights and permissions for everything in it.</li>
+</ul>
+<p>A film must not contain:</p>
+<ul>
+  <li>political propaganda;</li>
+  <li>racist or discriminatory propaganda;</li>
+  <li>hate speech or extremist propaganda;</li>
+  <li>gratuitous animal cruelty or abuse;</li>
+  <li>anything that is illegal to make, possess or show under Bulgarian or European Union law.</li>
+</ul>
+<p>These limits are about what a film promotes, not about how dark it is. A story may deal with violence, fear, prejudice or power without being propaganda for them.</p>` },
+
+  { title: 'Technical specifications', body: `
+<ul>
+  <li><strong>Resolution:</strong> 4K UHD (3840 × 2160) is preferred but not required. Full HD (1920 × 1080) is the minimum and is fully accepted.</li>
+  <li><strong>File format:</strong> MP4 (H.264) is preferred. MOV files are also accepted.</li>
+  <li><strong>Audio:</strong> AAC or equivalent high-quality audio.</li>
+  <li><strong>Quality:</strong> please send the original-quality file, without unnecessary compression.</li>
+</ul>
+<p>Resolution above Full HD gives no advantage in judging.</p>` },
+
+  { title: 'How to enter and when', body: `
+<ul>
+  <li><strong>Submissions:</strong> until 23:59 Sofia time on April 30, ${year}.</li>
+  <li><strong>Nominations:</strong> May ${year}.</li>
+  <li><strong>Winner announcement:</strong> June ${year}.</li>
+</ul>
+<p>First send the <a href="${paths.enter}">application form</a>. It is not a film upload. We then email you instructions on where and how to deliver the film, and by when. The application must reach us before the submission deadline. The film must reach us by the date in those instructions.</p>
+<p>Keep your own copy of the film. We do not return files. If you want to withdraw an entry, write to ${mail} at any time before the winner is announced.</p>` },
+
+  { title: 'Copyright', body: `
+<p><strong>Your film stays yours.</strong> Entering the competition does not transfer ownership or copyright, in whole or in part.</p>
+<p>By entering, you allow us only to store and copy the film as far as judging needs it, and to show it privately to the selection panel. This permission is free and non-exclusive, and it ends when we delete the film, at the latest 6 months after the winner is announced, unless you have given us a separate distribution permission.</p>
+<p>You confirm that:</p>
+<ul>
+  <li>you made the film, or have the authority of everyone who holds rights in it;</li>
+  <li>you have permission for the script, music, images, footage and any other material that is not your own;</li>
+  <li>the people who can be recognised in the film agreed to appear in it and, if they are under 18, their parents or guardians agreed too.</li>
+</ul>` },
+
+  { title: 'Judging', body: `
+<p>Films are judged by a selection panel of people with knowledge and experience of cinema and filmmaking. The panel may include directors, screenwriters, film critics, other film professionals, experienced independent filmmakers and other people with relevant knowledge. Its members may be paid or may take part voluntarily.</p>
+<p>The panel considers each film as a whole: its idea, its storytelling, its craft and how well it works as horror. It chooses the nominees and, from among them, one winning film.</p>
+<p>A panel member who has a personal or professional connection to a film does not judge it. The panel’s artistic decisions are final. This does not limit your right to challenge a breach of these terms or of the law.</p>` },
+
+  { title: 'The prize', body: `
+<p>There is one prize, for one winning film:</p>
+<ul>
+  <li>${competition.prize} in cash;</li>
+  <li>an exclusive Vicsin trophy.</li>
+</ul>
+<p>The prize goes to the participant who entered the film. Sharing it with the rest of the team is up to the participant.</p>
+<p>We pay the cash prize by bank transfer within 60 days after the winner has given us the details we need for the payment. If the winner’s bank cannot receive US dollars, we pay the equivalent in euro or another agreed currency at the exchange rate on the day of payment. How the trophy is handed over or sent is agreed with the winner. It cannot be exchanged for money.</p>
+<p>The amount stated is before tax. If the law requires us to withhold tax or report the payment, we do so and give the winner a document that shows it. The winner is responsible for any other tax on the prize in their own country.</p>` },
+
+  { title: 'Announcing the winner', body: `
+<p>We contact the nominees and the winner by email and announce them on vicsin.eu and on Vicsin’s social media. The announcement gives the title of the film, the names of the participant and director, and the country. We use images or excerpts from the film only if you have supplied them for that purpose or have given a separate permission.</p>
+<p>If the winner does not answer within 30 days after our first email, and we have also sent a reminder, or if the winner is disqualified, the panel may choose another nominated film.</p>` },
+
+  { title: 'Distribution and screenings', body: `
+<p>We would like to promote selected films online and may organise public screenings in Bulgaria. <strong>This is optional and is not part of entering the competition.</strong></p>
+<p>We publish or publicly screen a film only if you give permission in a <a href="${paths.permission}">separate form</a>, under the <a href="${paths.agreement}">Distribution and Screening Agreement</a>. Refusing, giving or withdrawing that permission has no effect on judging or on the prize.</p>
+<p>Entering, being nominated or winning does not guarantee that a film will be published or screened.</p>` },
+
+  { title: 'Disqualification', body: `
+<p>We may disqualify an entry if:</p>
+<ul>
+  <li>the participant or the film does not meet these terms;</li>
+  <li>the film infringes somebody else’s rights;</li>
+  <li>the application contains information that is false or misleading in a way that matters;</li>
+  <li>the participant tries to influence the selection panel or manipulate the result.</li>
+</ul>
+<p>Before we disqualify an entry we tell you why and give you a reasonable time to answer and, where possible, to fix the problem. We may skip this step if the content is clearly illegal.</p>` },
+
+  { title: 'Fraudulent submissions', body: `
+<p>Entering a film you did not make or have no right to enter, using a false identity, or giving false consent for a minor leads to disqualification. If the prize has already been awarded on that basis, we may ask for it back. We may also report suspected offences to the authorities.</p>` },
+
+  { title: 'Responsibility', body: `
+<p>You are responsible for your film and for what you tell us about it. If somebody brings a justified claim against us because you did not have the rights you confirmed, you compensate us for the reasonable costs and losses that follow directly from it, to the extent that you are at fault. We will tell you about such a claim promptly and let you respond to it.</p>
+<p>We take reasonable care of the entries. We are not responsible for losses caused by events outside our reasonable control, or by failures of internet, email or other services that we do not run.</p>
+<p>Nothing in these terms excludes or limits our responsibility for intent or gross negligence, for harm to life or health, or for anything else that the law does not allow us to exclude. Your rights as a consumer are not affected.</p>` },
+
+  { title: 'Changes and cancellation', body: `
+<p>We may change these terms or the dates if there is a good reason, such as a change in the law, a technical problem or an event outside our control. We publish every change on this page and email the participants if it affects them. A change does not take away rights you already have, reduce the prize or shorten the time for entering. If you do not agree with a change, you can withdraw your entry at no cost.</p>
+<p>We may postpone or cancel the competition only if we cannot run it properly or lawfully for a reason we could not reasonably prevent, or if there are no films that meet these terms. If we cancel it, we tell all participants, delete the films we received and claim no rights in them.</p>` },
+
+  { title: 'Personal data', body: `
+<p>The <a href="${paths.privacy}">Competition Privacy Policy</a> explains how we use personal data. Agreeing to receive marketing is never a condition for entering.</p>` },
+
+  { title: 'Law and disputes', body: `
+<p>Bulgarian law applies to these terms. If you are a consumer living in another country, you also keep the protection that the mandatory rules of that country give you.</p>
+<p>If something goes wrong, write to ${mail} first and we will try to solve it together. If we cannot, the dispute goes to the competent court in Bulgaria. This does not prevent a consumer from using the courts where they live, when the law gives them that right, or from contacting a consumer protection body.</p>
+<p>If one part of these terms turns out to be invalid, the rest stays in force. The terms are written in English.</p>` },
+];
+---
+<Legal title="Competition Rules" description="Competition Terms and Conditions of the Vicsin Horror Short Film Competition." sections={sections}
+  related={[
+    { label: 'Submit your film', href: paths.enter },
+    { label: 'Competition Privacy Policy', href: paths.privacy },
+    { label: 'Distribution and Screening Agreement', href: paths.agreement },
+    { label: 'Back to the competition', href: paths.landing },
+  ]}>
+  <p>These are the Competition Terms and Conditions of the Vicsin Horror Short Film Competition.</p>
+</Legal>
