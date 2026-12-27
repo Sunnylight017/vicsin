@@ -1,18 +1,17 @@
 ---
 /** A legal document: contents on the left, numbered sections on the right. */
 import Base from './Base.astro';
-import { documentsUpdated } from '../data/competition';
 import type { Section } from '../lib/legal';
 
-interface Props { title: string; description: string; sections: Section[]; related: { label: string; href: string }[] }
-const { title, description, sections, related } = Astro.props;
+interface Props { title: string; description: string; updated: string; sections: Section[]; related: { label: string; href: string }[] }
+const { title, description, updated, sections, related } = Astro.props;
 const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 <Base title={title} description={description}>
   <article>
     <header>
       <h1>{title}</h1>
-      <p class="updated">Last updated: {documentsUpdated}</p>
+      <p class="updated">Last updated: {updated}</p>
       <div class="lead"><slot /></div>
     </header>
     <nav aria-label="Contents">

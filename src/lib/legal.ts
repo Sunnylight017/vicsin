@@ -7,6 +7,11 @@ export interface Section { title: string; body: string }
 const known = (value: string, what: string) => value || `<mark>[TO BE CONFIRMED: ${what}]</mark>`;
 
 export const year = yearText === '[YEAR]' ? '<mark>[YEAR]</mark>' : yearText;
+export const dates = `<ul>
+  <li><strong>Submissions:</strong> until 23:59 Sofia time on April 30, ${year}.</li>
+  <li><strong>Nominations:</strong> May ${year}.</li>
+  <li><strong>Winner announcement:</strong> June ${year}.</li>
+</ul>`;
 export const mail = `<a href="mailto:${organizer.email}">${organizer.email}</a>`;
 export const identity = `<ul>
   <li>Name: ${organizer.name}</li>

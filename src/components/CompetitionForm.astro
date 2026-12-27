@@ -4,12 +4,12 @@ import { forms, type FormName } from '../lib/competition';
 
 interface Props { form: FormName }
 const { form } = Astro.props;
-const { fields, send } = forms[form];
+const { fields, send, closes } = forms[form];
 const link = (label: string) =>
   label.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1<span class="hidden"> (opens in a new tab)</span></a>');
 const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `${name}-error`].filter(Boolean).join(' ');
 ---
-<div class="entry" data-form={form} data-closes={form === 'entry' && Number.isFinite(closesAt) ? closesAt : undefined}>
+<div class="entry" data-form={form} data-closes={closes && Number.isFinite(closesAt) ? closesAt : undefined}>
   <form action="/api/competition" method="post" novalidate>
     {fields.map((field) => {
       const { name, label, hint, when } = field;
@@ -41,7 +41,7 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
           {hint && <p class="hint" id={`${name}-hint`}>{hint}</p>}
           {field.type === 'textarea'
             ? <textarea id={name} name={name} rows="6" required maxlength={field.max} aria-describedby={described}></textarea>
-            : <input id={name} name={name} type={field.type === 'email' ? 'email' : 'text'} required maxlength={field.max} autocomplete={field.autocomplete ?? 'off'} class:list={{ short: field.type === 'duration' }} aria-describedby={described} />}
+            : <input id={name} name={name} type={field.type === 'email' ? 'email' : 'text'} required maxlength={field.max} autocomplete={field.autocomplete ?? 'off'} class:list={{ short: field.type === 'duration' || field.type === 'pages' }} inputmode={field.type === 'pages' ? 'numeric' : undefined} aria-describedby={described} />}
           <p class="error" id={`${name}-error`}></p>
         </div>
       );

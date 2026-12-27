@@ -1,6 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { paths } from '../data/competition';
+import { filmPaths, screenplayPaths, updated } from '../data/competition';
 import { complaint, identity, mail, processors, rights, transfers, type Section } from '../lib/legal';
 
 const sections: Section[] = [
@@ -24,14 +24,14 @@ ${processors}
   { title: 'Transfers outside the EU', body: transfers },
   { title: 'How long we keep it', body: `
 <p>We keep messages for up to 12 months after the last contact. If a message leads to a project or an agreement, we keep it for as long as that lasts and for the periods the law requires after that. You can ask us to delete your messages earlier.</p>` },
-  { title: 'The competition', body: `
-<p>The horror short film competition uses personal data in other ways, described in the separate <a href="${paths.privacy}">Competition Privacy Policy</a>.</p>` },
+  { title: 'The competitions', body: `
+<p>Our competitions use personal data in other ways. Each has its own privacy policy: the <a href="${filmPaths.privacy}">film competition</a> and the <a href="${screenplayPaths.privacy}">screenplay competition</a>.</p>` },
   { title: 'Your rights', body: rights },
   { title: 'Complaints', body: complaint },
   { title: 'Changes to this policy', body: `<p>If the website starts to use personal data in a new way, we update this page and its date before that happens.</p>` },
 ];
 ---
-<Legal title="Website Privacy Policy" description="How vicsin.eu handles personal data." sections={sections}
+<Legal title="Website Privacy Policy" description="How vicsin.eu handles personal data." sections={sections} updated={updated.website}
   related={[{ label: 'Cookie Policy', href: '/cookies/' }, { label: 'Website Terms and Conditions', href: '/terms/' }]}>
   <p>In short: we receive only what you send us, we use it to answer you, and we do not track visitors.</p>
 </Legal>

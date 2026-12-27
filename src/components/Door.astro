@@ -1,7 +1,9 @@
 ---
 /** A door left ajar: red light on the floor, and the shadow of whoever is behind it. */
+interface Props { /** Show the whole picture instead of filling the space. */ whole?: boolean }
+const { whole } = Astro.props;
 ---
-<svg viewBox="0 0 700 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg viewBox="0 0 700 1000" preserveAspectRatio={whole ? 'xMidYMax meet' : 'xMidYMax slice'} aria-hidden="true">
   <defs>
     <linearGradient id="spill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c8372d" /><stop offset="0.3" stop-color="#8f1d1c" /><stop offset="0.72" stop-color="#4d0f10" /><stop offset="1" stop-color="#0c0b0a" />

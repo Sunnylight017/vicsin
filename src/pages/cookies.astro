@@ -5,6 +5,7 @@
  * (accept, reject, customise) and a settings link in the footer, and update this page.
  */
 import Legal from '../layouts/Legal.astro';
+import { updated } from '../data/competition';
 import { mail, type Section } from '../lib/legal';
 
 const sections: Section[] = [
@@ -23,7 +24,7 @@ const sections: Section[] = [
 <p>If we ever want to use cookies that are not strictly necessary, we will first ask for your consent. You will be able to accept all, reject all or choose, and to change your mind at any time. Questions are welcome at ${mail}.</p>` },
 ];
 ---
-<Legal title="Cookie Policy" description="vicsin.eu does not set cookies." sections={sections}
+<Legal title="Cookie Policy" description="vicsin.eu does not set cookies." sections={sections} updated={updated.cookies}
   related={[{ label: 'Privacy Policy', href: '/privacy/' }, { label: 'Website Terms and Conditions', href: '/terms/' }]}>
   <p>This website does not use cookies to follow you, measure you or remember you.</p>
 </Legal>

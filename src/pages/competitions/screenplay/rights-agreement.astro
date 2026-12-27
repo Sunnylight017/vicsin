@@ -1,0 +1,76 @@
+---
+import Legal from '../../../layouts/Legal.astro';
+import { screenplayPaths as paths, updated } from '../../../data/competition';
+import { identity, mail, type Section } from '../../../lib/legal';
+
+const sections: Section[] = [
+  { title: 'The parties', body: `
+<p>This agreement is between the writer who enters a screenplay in the Vicsin Short Screenplay Competition (“you”) and SIN AND SUN, which works under the creative brand Vicsin (“Vicsin”, “we”):</p>
+${identity}
+<p>You accept it together with the <a href="${paths.rules}">competition rules</a> when you send the <a href="${paths.enter}">application</a>. If you are 16 or 17, your parent or legal guardian must also agree in the <a href="${paths.guardian}">consent form</a>.</p>` },
+
+  { title: 'You keep all rights', body: `
+<p>You keep the full ownership and copyright of your screenplay, including its characters, dialogue and plot as far as the law protects them, and your moral rights as its author. This agreement transfers none of them.</p>
+<p>You remain free to publish, sell, license or produce the screenplay, and to enter it in other competitions, at any time and without asking us.</p>` },
+
+  { title: 'What we may do', body: `
+<p>You allow us, free of charge and without exclusivity, only to:</p>
+<ul>
+  <li>receive and store the screenplay, and make the copies needed for judging;</li>
+  <li>read it and give it in confidence to the members of the selection panel;</li>
+  <li>announce its title and genre, and the names and countries of the writers, if it is nominated or wins.</li>
+</ul>
+<p>This permission ends when you withdraw the entry, or when we delete the screenplay, at the latest 6 months after the winner is announced. Facts that have already been announced may stay public.</p>` },
+
+  { title: 'What we may not do', body: `
+<p>Neither entering, nor being nominated, nor winning gives us the right to:</p>
+<ul>
+  <li>produce the screenplay as a film, play, recording or anything else;</li>
+  <li>adapt, translate, rewrite or continue it, or use its characters;</li>
+  <li>publish it, read it in public or use it commercially;</li>
+  <li>sell it, license it or pass it to a producer or any other third party;</li>
+  <li>use it to train artificial intelligence systems, or allow others to do so.</li>
+</ul>
+<p>We also have no option on the screenplay, no right of first refusal and no claim to future income from it.</p>` },
+
+  { title: 'Confidentiality', body: `
+<p>We treat an unpublished screenplay as confidential. Only the people who run the competition and the selection panel can read it, and we require them not to share it or use it for anything else.</p>
+<p>This does not cover what is already public, what you publish yourself, or what the law obliges us to disclose.</p>` },
+
+  { title: 'Excerpts for promotion', body: `
+<p>We may want to quote a few lines or describe the story of a nominated or winning screenplay when we promote the competition. <strong>We do this only if you agree to it separately, by email,</strong> after we have shown you the exact text and told you where it will appear.</p>
+<p>You are free to refuse. That has no effect on judging or on the prize. An excerpt always carries the title and your name. If you change your mind, write to ${mail}: we stop using the excerpt and remove it from our own channels within 14 days. Printed material that already exists does not have to be recalled.</p>` },
+
+  { title: 'Any future project', body: `
+<p>If we would like to option, adapt, publish or produce your screenplay, we will contact you and negotiate a separate written agreement, with its own terms and payment. Until both sides have signed one, we have no such right. You have no duty to negotiate, and we have no duty to make an offer.</p>` },
+
+  { title: 'Similar ideas', body: `
+<p>Different writers often arrive at similar ideas, and copyright protects the way a story is told rather than the idea alone. We may therefore receive or develop works that share a general theme or situation with yours. This does not allow us to copy your screenplay or take away any protection that the law gives you.</p>` },
+
+  { title: 'What you confirm', body: `
+<ul>
+  <li>You wrote the screenplay, alone or with the co-writers named on its title page, and they agree to the entry.</li>
+  <li>It is original and does not infringe anybody else’s copyright, privacy or other rights.</li>
+  <li>No other agreement prevents you from entering it.</li>
+</ul>
+<p>If any of this changes, tell us at once.</p>` },
+
+  { title: 'Withdrawing', body: `
+<p>You can withdraw your screenplay at any time before the winner is announced, without a reason, by writing to ${mail}. We then stop judging it and delete it within 30 days.</p>` },
+
+  { title: 'Responsibility', body: `
+<p>Each side is responsible for the harm it causes the other by breaking this agreement, to the extent that it is at fault. Nothing here limits responsibility for intent or gross negligence, or any other responsibility that the law does not allow the parties to exclude.</p>` },
+
+  { title: 'General', body: `
+<p>If this agreement and the competition rules differ on rights in the screenplay, this agreement applies. The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data. After you enter, this agreement can be changed only if both sides agree in writing. Email is enough.</p>
+<p>Bulgarian law applies, and disputes that we cannot settle between us go to the competent court in Bulgaria. If you are a consumer, you keep the protection of the mandatory rules of the country where you live and the right to use the courts there, when the law provides it. If one part of the agreement is invalid, the rest stays in force.</p>` },
+];
+---
+<Legal title="Submission and Rights Agreement" description="What Vicsin may and may not do with a screenplay entered in the Vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
+  related={[
+    { label: 'Submit your screenplay', href: paths.enter },
+    { label: 'Screenplay Competition Rules', href: paths.rules },
+    { label: 'Back to the competition', href: paths.landing },
+  ]}>
+  <p>In short: the screenplay is yours and stays yours. We may read it to judge it. Anything more needs a separate agreement with you.</p>
+</Legal>
