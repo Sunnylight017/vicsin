@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Door from '../../components/Door.astro';
 import Room from '../../components/Room.astro';
 import card from '../../assets/competitions-card.jpg';
-import { film, filmPaths, screenplay, screenplayPaths, yearText } from '../../data/competition';
+import { film, filmPaths, organizer, screenplay, screenplayPaths, yearText } from '../../data/competition';
 
 const competitions = [
   {
@@ -21,7 +21,7 @@ const competitions = [
 <Base card={card} title="Competitions" description="Two international competitions by Vicsin: short horror films and short screenplays. Both are free to enter.">
   <header>
     <h1>Competitions</h1>
-    <p>Two international open calls. Free to enter until April 30, {yearText}.</p>
+    <p>Two international open calls. Free to enter until April 30, {yearText}. Questions? Write to <a class="mail" href={`mailto:${organizer.email}`}>{organizer.email}</a></p>
   </header>
   <div class="pair">
     {competitions.map(({ look, Art, href, title, line, prize, facts, action }) => (
@@ -43,6 +43,8 @@ const competitions = [
   header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; padding: clamp(2rem, 4vw, 4rem) var(--gutter) clamp(1.75rem, 3vw, 3rem); }
   h1 { font-size: clamp(4.5rem, 13vw, 14rem); line-height: 0.8; margin-left: -0.01em; }
   header p { max-width: 24rem; font: 1.0625rem/1.5 var(--script); }
+  .mail { display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0; text-underline-offset: 0.25em; text-decoration-color: var(--cue); }
+  .mail:hover { color: var(--cue-text); }
 
   /* The rows are shared, so both halves line up whatever the length of the text. */
   .pair { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; border-top: 3px solid var(--paper); }
@@ -58,12 +60,12 @@ const competitions = [
   .prize { padding: 0.12em clamp(1.25rem, 3vw, 3rem) 0.16em var(--gutter); font: clamp(3.75rem, 8.4vw, 9rem) / 0.9 var(--poster); text-transform: uppercase; white-space: nowrap; }
   .film .prize { background: var(--blood); }
   .screenplay .prize { background: var(--paper) url('/textures/paper.webp'); color: var(--ink); }
-  a { padding: 1.1rem clamp(1.25rem, 3vw, 3rem) 1.25rem var(--gutter); font: clamp(1.75rem, 3vw, 3rem) / 1 var(--poster); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--cue); transition: background-color 0.18s, color 0.18s; }
+  .pair a { padding: 1.1rem clamp(1.25rem, 3vw, 3rem) 1.25rem var(--gutter); font: clamp(1.75rem, 3vw, 3rem) / 1 var(--poster); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--cue); transition: background-color 0.18s, color 0.18s; }
   /* The whole half is the link. */
-  a::after { content: ''; position: absolute; inset: 0; }
+  .pair a::after { content: ''; position: absolute; inset: 0; }
   section:hover a { background: var(--paper); color: var(--ink); }
-  a:focus-visible { outline: 0; }
-  a:focus-visible::after { outline: 3px solid var(--cue); outline-offset: -8px; }
+  .pair a:focus-visible { outline: 0; }
+  .pair a:focus-visible::after { outline: 3px solid var(--cue); outline-offset: -8px; }
 
   @media (max-width: 799px) {
     .pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
