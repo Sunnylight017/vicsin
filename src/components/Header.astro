@@ -4,7 +4,7 @@ import Logo from './Logo.astro';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
-<header>
+<header lang="en">
   <a class="home" href="/"><Logo /></a>
   <button type="button" aria-expanded="false" aria-controls="menu">menu</button>
   <nav id="menu" aria-label="Main">

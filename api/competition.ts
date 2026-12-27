@@ -1,27 +1,17 @@
-/** Receives the forms of both competitions and forwards them by email. Settings: src/lib/server.ts. */
-import { closesAt } from '../src/data/competition.js';
-import { askedFields, forms, plain, validate, type FormName, type Values } from '../src/lib/competition.js';
+/** Receives the forms of the screenplay and film competitions and forwards them by email. Settings: src/lib/server.ts. */
+import { askedFields, forms, plain, readValues, validate, type FormName } from '../src/lib/competition.js';
 import { deliver, readForm, reply } from '../src/lib/server.js';
 
 export async function POST(request: Request): Promise<Response> {
   const input = await readForm(request);
   if (input instanceof Response) return input;
 
-  if (typeof input.form !== 'string' || !Object.hasOwn(forms, input.form)) return reply(400, { error: 'unknown-form' });
+  if (typeof input.form !== 'string' || !Object.hasOwn(forms, input.form) || forms[input.form as FormName].endpoint !== '/api/competition') return reply(400, { error: 'unknown-form' });
   const form = input.form as FormName;
   const now = Date.now();
-  if (forms[form].closes && now >= closesAt) return reply(410, { error: 'closed' });
+  if (now >= (forms[form].closes ?? Infinity)) return reply(410, { error: 'closed' });
 
-  const values: Values = {};
-  for (const { name, type } of forms[form].fields) {
-    const value = input[name];
-    if (type === 'statement') values[name] = value === true;
-    else {
-      const text = typeof value === 'string' ? value.trim() : '';
-      // One-line answers lose their line breaks: some are used in the subject line.
-      values[name] = type === 'textarea' ? text : text.replace(/\s+/g, ' ');
-    }
-  }
+  const values = readValues(form, input);
   const errors = validate(form, values);
   if (Object.keys(errors).length) return reply(422, { error: 'invalid', errors });
 

@@ -1,0 +1,19 @@
+---
+import '../../../styles/bulgarian.css';
+import FormPage from '../../../layouts/FormPage.astro';
+import { photography, photographyPaths as paths } from '../../../data/competition';
+---
+<FormPage form="photographyGuardian" title="Съгласие от родител или настойник, Photography Competition" heading="Съгласие от родител или настойник" description="Съгласие за участници на 16 или 17 години във фотографския конкурс на Vicsin.">
+  <p>За родителя или настойника на участник на 16 или 17 години във фотографския конкурс на Vicsin.</p>
+  <p>Снимката участва само ако получим съгласието до {photography.dates.closes}, 23:59 българско време. Може да ти пишем, за да го потвърдим.</p>
+  <a class="scratch-link" href={paths.rules}>Прочети правилата</a>
+  <Fragment slot="sent">
+    <h2>Съгласието е получено</h2>
+    <p>Благодарим. Записахме го и ще го свържем със снимката на участника по имейла, който посочи. Ако размислиш, пиши ни по всяко време.</p>
+  </Fragment>
+  <Fragment slot="closed">
+    <h2>Срокът изтече</h2>
+    <p>Приемахме съгласия до {photography.dates.closes}</p>
+    <a class="scratch-link" href={paths.landing}>Към конкурса</a>
+  </Fragment>
+</FormPage>

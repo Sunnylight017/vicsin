@@ -2,7 +2,7 @@
 import { channels, legalPages, site } from '../data/site';
 const social = channels.filter(({ url }) => url.startsWith('http'));
 ---
-<footer>
+<footer lang="en">
   <p class="mark">{site.name} © {site.year}</p>
   <address>
     <p>Phone: <a href={`tel:${site.phone}`}>{site.phone}</a></p>

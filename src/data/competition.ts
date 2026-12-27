@@ -1,13 +1,18 @@
 /**
- * The two competitions and the organisation behind them.
+ * The competitions and the organisation behind them.
  * Change a value here and it changes on the landing pages, in the forms and in
  * every legal document. An empty value shows as a marked placeholder.
  */
 
-/** Both competitions share one timetable: April 30, May and June of this year. */
+/** The screenplay and film competitions share one timetable: April 30, May and June of this year. */
 export const year: string = '2027';
 
+/**
+ * The film competition is paused. Its pages wait in src/pages/competitions/film/_paused/
+ * and its forms are refused while `active` is false. The README says how to bring it back.
+ */
 export const film = {
+  active: false,
   prize: '$500 USD',
   maxMinutes: 15,
 };
@@ -15,6 +20,27 @@ export const film = {
 export const screenplay = {
   prize: '$150 USD',
   maxPages: 20,
+};
+
+/** The photography competition has its own timetable and is in Bulgarian. */
+export const photography = {
+  name: 'Vicsin Photography Competition',
+  theme: 'The World After Dark',
+  prizes: [100, 30, 20],
+  /** Each of the joint winners gets this when the highest final scores are equal. */
+  jointPrize: 75,
+  /** Midnight in Sofia (UTC+2) after January 24, after January 31, and at the start of February 1, 2027. */
+  closesAt: Date.UTC(2027, 0, 24, 22),
+  votingEndsAt: Date.UTC(2027, 0, 31, 22),
+  /** Entries are deleted from the storage from this day on (api/photography-cleanup.ts). */
+  deleteFrom: Date.UTC(2027, 7, 1),
+  dates: {
+    closes: '24 януари 2027 г.',
+    voting: '25–31 януари 2027 г.',
+    votingEnds: '31 януари 2027 г.',
+    winners: '1 февруари 2027 г.',
+    deleted: '1 август 2027 г.',
+  },
 };
 
 /** Legal details of the organiser. Fill in from the official registration. */
@@ -28,12 +54,13 @@ export const organizer = {
 };
 
 /**
- * Shown at the top of the legal pages. The dates of the two competitions are
+ * Shown at the top of the legal pages. The dates of the competitions are
  * also recorded with every form that is sent.
  */
 export const updated = {
   film: '26 December 2026',
   screenplay: '27 December 2026',
+  photography: '27 декември 2026 г.',
   website: '27 December 2026',
   cookies: '26 December 2026',
 };
@@ -57,6 +84,16 @@ export const screenplayPaths = {
   privacy: '/competitions/screenplay/privacy/',
   agreement: '/competitions/screenplay/rights-agreement/',
   guardian: '/competitions/screenplay/guardian-consent/',
+};
+
+export const photographyPaths = {
+  landing: '/competitions/photography/',
+  enter: '/competitions/photography/enter/',
+  rules: '/competitions/photography/rules/',
+  privacy: '/competitions/photography/privacy/',
+  guardian: '/competitions/photography/guardian-consent/',
+  /** For the organiser and the three photographers only. Not linked from the site. */
+  panel: '/competitions/photography/panel/',
 };
 
 export const yearText = year || '[YEAR]';

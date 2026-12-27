@@ -1,6 +1,6 @@
 # vicsin
 
-Сайтът на vicsin. Направен е с [Astro](https://astro.build): статични страници, без база данни.
+Сайтът на vicsin. Направен е с [Astro](https://astro.build): статични страници. Само фотоконкурсът пази данни, в затворено хранилище (Vercel Blob).
 
 ## Какво къде се променя
 
@@ -17,7 +17,7 @@
 | сменя плаката на началната страница | замени `src/assets/walden-poster.png` (и текста в `alt` в `src/pages/index.astro`) |
 | попълня годината и данните на SIN AND SUN | `src/data/competition.ts`. Сменят се навсякъде: в страницата, формите и документите |
 | сменя награда, година, максимални минути или страници на конкурсите | `src/data/competition.ts` |
-| редактирам правилата и документите на конкурсите | `src/pages/competitions/film/` и `src/pages/competitions/screenplay/`. След промяна обнови датата в `updated` в `src/data/competition.ts` |
+| редактирам правилата и документите на конкурсите | `src/pages/competitions/screenplay/` и `src/pages/competitions/photography/`. След промяна обнови датата в `updated` в `src/data/competition.ts` |
 | редактирам общите условия, поверителността и бисквитките | `src/pages/terms.astro`, `privacy.astro`, `cookies.astro` |
 | добавя нова страница | нов файл в `src/pages/`, после ред в `navigation` в `src/data/site.ts` |
 
@@ -46,11 +46,33 @@
 
 ## Конкурсите
 
-`/competitions/` води към двата конкурса: филми (`/competitions/film/`) и сценарии (`/competitions/screenplay/`). Старите адреси `/competition/...` се пренасочват към филмовия конкурс (`vercel.json`).
+`/competitions/` води към трите конкурса: сценарии (`/competitions/screenplay/`), филми (`/competitions/film/`, в пауза) и фотография (`/competitions/photography/`, на български).
 
-Всички форми минават през `api/competition.ts` и пристигат на същия адрес като формата за контакт. Темата на имейла казва за кой конкурс са: „Film competition entry“ или „Screenplay competition entry“. Въпросите и проверките са в `src/lib/competition.ts`.
+Формата за сценарии минава през `api/competition.ts` и пристига на същия адрес като формата за контакт, с тема „Screenplay competition entry“. Въпросите и проверките на всички форми са в `src/lib/competition.ts`. Формата за сценарии се затваря сама след 30 април, 23:59 софийско време, в годината от `year` в `src/data/competition.ts`.
 
-Двата конкурса имат общ срок. Формите за кандидатстване се затварят сами след 30 април, 23:59 софийско време, в годината от `year` в `src/data/competition.ts`.
+### Филмовият конкурс е в пауза
+
+На адреса му стои страницата „Something is brewing“, а старите му адреси водят към нея (`vercel.json`). Страниците му са запазени в `src/pages/competitions/film/_paused/`. За да се върне:
+
+1. премести файловете от `_paused/` в `src/pages/competitions/film/` (върху сегашния `index.astro`) и махни по едно `../` от пътищата в `import`;
+2. смени `active` на `true` във `film` в `src/data/competition.ts` и провери годината и сроковете;
+3. махни пренасочването `/competitions/film/(.+)` от `vercel.json`;
+4. обнови картата му в `src/pages/competitions/index.astro` и добави документите му в `src/pages/terms.astro` и `privacy.astro`.
+
+### Фотоконкурсът
+
+Датите и наградите са в `photography` в `src/data/competition.ts`. Датите са написани и в текстовете на `src/pages/competitions/photography/`.
+
+Снимките и данните се пазят в затвореното хранилище `vicsin-photography` (Vercel, Storage), а при всяка снимка идва и известие по имейл (`api/photography.ts`). Организаторът и тримата фотографи работят на `/competitions/photography/panel/`, всеки със свой таен линк (`api/photography-panel.ts`). Линковете на фотографите са в страницата на организатора. Изчисляването на резултата е в `src/lib/photography.ts`.
+
+| Променлива | Какво е |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` | достъп до хранилището, добавя се от Vercel |
+| `PHOTOGRAPHY_SECRET` | от нея се правят четирите тайни линка. Нова стойност сменя и четирите |
+
+На 1 август 2027 г. всичко записано се изтрива автоматично (`api/photography-cleanup.ts`), както обещава политиката за поверителност. Преди това свали таблицата с резултатите от страницата на организатора.
+
+Безплатният план на Vercel стига за около 400 снимки (1 GB). При повече трябва платен план, иначе хранилището спира за 30 дни.
 
 ## Бисквитки
 

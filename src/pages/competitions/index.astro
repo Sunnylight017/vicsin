@@ -1,30 +1,36 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Door from '../../components/Door.astro';
+import Facade from '../../components/Facade.astro';
 import Room from '../../components/Room.astro';
 import card from '../../assets/competitions-card.jpg';
-import { film, filmPaths, organizer, screenplay, screenplayPaths, yearText } from '../../data/competition';
+import { filmPaths, organizer, photography, photographyPaths, screenplay, screenplayPaths, yearText } from '../../data/competition';
 
 const competitions = [
   {
-    look: 'film', Art: Door, href: filmPaths.landing, title: 'Vicsin Short Horror Film Competition',
-    line: `${film.maxMinutes} minutes. One horror film.`, prize: film.prize.replace(' USD', ''),
-    facts: `For independent filmmakers. ${film.maxMinutes} minutes at most.`, action: 'Explore film competition',
+    look: 'screenplay', Art: Room, href: screenplayPaths.landing, title: 'Vicsin Short Screenplay Competition',
+    line: 'One location. Your story. Your rules.', prize: screenplay.prize.replace(' USD', ''), trophy: true,
+    facts: `For screenwriters. ${screenplay.maxPages} pages at most. Open until April 30, ${yearText}.`, action: 'Explore screenplay competition',
   },
   {
-    look: 'screenplay', Art: Room, href: screenplayPaths.landing, title: 'Vicsin Short Screenplay Competition',
-    line: 'One location. Your story. Your rules.', prize: screenplay.prize.replace(' USD', ''),
-    facts: `For screenwriters. ${screenplay.maxPages} pages at most.`, action: 'Explore screenplay competition',
+    look: 'film', Art: Door, href: filmPaths.landing, title: 'Vicsin Short Horror Film Competition',
+    line: 'Something is brewing.', prize: 'Not yet',
+    facts: 'Being reworked behind a closed door. It will return.', action: 'Listen at the door',
+  },
+  {
+    look: 'photography', Art: Facade, href: photographyPaths.landing, title: 'Vicsin Photography Competition',
+    line: 'The World After Dark.', prize: `€${photography.prizes[0]}`, trophy: true,
+    facts: 'One photograph each. The page is in Bulgarian. Open until January 24, 2027.', action: 'Explore photography competition',
   },
 ];
 ---
-<Base card={card} title="Competitions" description="Two international competitions by Vicsin: short horror films and short screenplays. Both are free to enter.">
+<Base card={card} title="Competitions" description="Competitions by Vicsin for screenwriters, photographers and filmmakers. Free to enter.">
   <header>
     <h1>Competitions</h1>
-    <p>Two international open calls. Free to enter until April 30, {yearText}. Questions? Write to <a class="mail" href={`mailto:${organizer.email}`}>{organizer.email}</a></p>
+    <p>Open calls for people with something to show. Always free to enter. Questions? Write to <a class="mail" href={`mailto:${organizer.email}`}>{organizer.email}</a></p>
   </header>
-  <div class="pair">
-    {competitions.map(({ look, Art, href, title, line, prize, facts, action }) => (
+  <div class="set">
+    {competitions.map(({ look, Art, href, title, line, prize, trophy, facts, action }) => (
       <section class={look}>
         <div class="art"><Art whole /></div>
         <div class="text">
@@ -32,7 +38,7 @@ const competitions = [
           <p class="line">{line}</p>
           <p class="facts">{facts}</p>
         </div>
-        <p class="prize">{prize} <span>+ trophy</span></p>
+        <p class="prize">{prize}{trophy && ' + trophy'}</p>
         <a href={href}>{action}</a>
       </section>
     ))}
@@ -46,33 +52,36 @@ const competitions = [
   .mail { display: inline-block; padding: 0.5rem 0; margin: -0.5rem 0; text-underline-offset: 0.25em; text-decoration-color: var(--cue); }
   .mail:hover { color: var(--cue-text); }
 
-  /* The rows are shared, so both halves line up whatever the length of the text. */
-  .pair { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; border-top: 3px solid var(--paper); }
+  /* The rows are shared, so the three parts line up whatever the length of the text. */
+  .set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; border-top: 3px solid var(--paper); }
   section { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; min-width: 0; }
   section + section { border-left: 3px solid var(--paper); }
-  .art { height: clamp(19rem, 31vw, 36rem); }
+  .art { height: clamp(17rem, 27vw, 32rem); }
   .text { padding: 2rem clamp(1.25rem, 3vw, 3rem) 1.75rem; padding-left: var(--gutter); display: grid; gap: 0.9rem; align-content: start; }
-  section + section > * { padding-left: clamp(1.25rem, 3vw, 3rem); padding-right: var(--gutter); }
+  section + section > * { padding-left: clamp(1.25rem, 2.5vw, 2.5rem); }
+  section:last-child > * { padding-right: var(--gutter); }
   section > .art { padding: 1.75rem 0 0; }
-  h2 { font-size: clamp(2.75rem, 5vw, 5.5rem); line-height: 0.88; }
+  h2 { font-size: clamp(2.5rem, 4vw, 4.75rem); line-height: 0.9; }
   .line { font: italic clamp(1.1875rem, 1.7vw, 1.625rem) / 1.35 var(--editorial); }
   .facts { font: 1.0625rem/1.5 var(--script); }
-  .prize { padding: 0.12em clamp(1.25rem, 3vw, 3rem) 0.16em var(--gutter); font: clamp(3.75rem, 8.4vw, 9rem) / 0.9 var(--poster); text-transform: uppercase; white-space: nowrap; }
-  .film .prize { background: var(--blood); }
+  .prize { padding: 0.12em clamp(1.25rem, 3vw, 3rem) 0.16em var(--gutter); font: clamp(3rem, 5.4vw, 6.25rem) / 0.95 var(--poster); text-transform: uppercase; white-space: nowrap; }
+  .film .prize { color: var(--ash); }
+  .photography .prize { background: var(--sodium); color: var(--ink); }
+  .photography > .art { padding: 0; }
   .screenplay .prize { background: var(--paper) url('/textures/paper.webp'); color: var(--ink); }
-  .pair a { padding: 1.1rem clamp(1.25rem, 3vw, 3rem) 1.25rem var(--gutter); font: clamp(1.75rem, 3vw, 3rem) / 1 var(--poster); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--cue); transition: background-color 0.18s, color 0.18s; }
-  /* The whole half is the link. */
-  .pair a::after { content: ''; position: absolute; inset: 0; }
+  .set a { padding: 1.1rem clamp(1.25rem, 3vw, 3rem) 1.25rem var(--gutter); font: clamp(1.625rem, 2.3vw, 2.5rem) / 1.05 var(--poster); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--cue); transition: background-color 0.18s, color 0.18s; }
+  /* The whole part is the link. */
+  .set a::after { content: ''; position: absolute; inset: 0; }
   section:hover a { background: var(--paper); color: var(--ink); }
-  .pair a:focus-visible { outline: 0; }
-  .pair a:focus-visible::after { outline: 3px solid var(--cue); outline-offset: -8px; }
+  .set a:focus-visible { outline: 0; }
+  .set a:focus-visible::after { outline: 3px solid var(--cue); outline-offset: -8px; }
 
-  @media (max-width: 799px) {
-    .pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  @media (max-width: 959px) {
+    .set { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     section { grid-row: auto; grid-template-rows: none; }
     section + section { border-left: 0; border-top: 3px solid var(--paper); }
-    section + section > * { padding-inline: var(--gutter); }
-    .art { height: 80vw; }
+    section > *, section + section > * { padding-inline: var(--gutter); }
+    section > .art { height: min(80vw, 34rem); padding-inline: 0; }
     .prize { font-size: clamp(4rem, 19vw, 8rem); }
     h2 { font-size: clamp(2.75rem, 12.5vw, 5.5rem); }
   }

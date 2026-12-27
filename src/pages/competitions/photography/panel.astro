@@ -1,0 +1,75 @@
+---
+/**
+ * Private: the organiser and the three photographers open this page with their own link,
+ * /competitions/photography/panel/#key. The key stays in the browser's address bar and is
+ * sent only to api/photography-panel.ts, which decides what each of them may see.
+ */
+import '../../../styles/bulgarian.css';
+import Base from '../../../layouts/Base.astro';
+---
+<Base lang="bg" hidden title="Photography Competition, вътрешна страница" description="Вътрешна страница на конкурса.">
+  <div id="panel"><p class="message" role="status">Зарежда се…</p></div>
+  <noscript><p>За тази страница е нужен JavaScript.</p></noscript>
+</Base>
+
+<script>
+  import { start } from '../../../lib/photography-panel';
+  start(document.querySelector<HTMLElement>('#panel')!);
+</script>
+
+<style is:global>
+  #panel { padding: clamp(2rem, 4vw, 4rem) var(--gutter) 5rem; font: 1.0625rem/1.55 var(--script); }
+  #panel h1 { font-size: clamp(3.25rem, 7vw, 6.5rem); line-height: 0.85; }
+  #panel h2 { margin: 3.5rem 0 1rem; font-size: clamp(2.25rem, 3.4vw, 3.25rem); }
+  #panel h3 { font-size: clamp(1.875rem, 2.6vw, 2.5rem); line-height: 1; text-transform: none; overflow-wrap: anywhere; }
+  #panel .lead { max-width: 46rem; margin-top: 1.25rem; }
+  #panel .lead + .lead { margin-top: 0.75rem; }
+  #panel .message { min-height: 40vh; }
+  #panel .warn { color: var(--cue-text); }
+  #panel .ok { color: var(--sodium); }
+
+  #panel button, #panel .button { display: inline-block; padding: 0.6rem 1rem; border: 2px solid var(--paper); font: 1rem/1.3 var(--script); text-decoration: none; }
+  #panel button:hover, #panel .button:hover { background: var(--paper); color: var(--ink); }
+  #panel button.main { border-color: var(--sodium); background: var(--sodium); color: var(--ink); }
+  #panel button.main:hover { border-color: var(--paper); background: var(--paper); }
+  #panel button:disabled { opacity: 0.45; cursor: not-allowed; }
+  #panel input[type='text'], #panel input[type='number'] { padding: 0.55rem 0.7rem; border: 2px solid var(--paper); border-radius: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.3 var(--script); }
+  #panel input[type='number'] { width: 7.5rem; }
+  #panel .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1rem; }
+
+  #panel .photo { display: grid; gap: 1.25rem clamp(1.5rem, 3vw, 3rem); padding: 2rem 0; border-top: 2px solid #3a3430; }
+  #panel .photo img { display: block; max-width: 100%; background: var(--soot); min-height: 8rem; }
+  #panel .number { color: var(--sodium); }
+  #panel .description { margin-top: 0.6rem; max-width: 44rem; white-space: pre-line; overflow-wrap: anywhere; }
+
+  /* The photographers see each picture as large as the screen allows. */
+  #panel .judge .photo img { max-height: 86vh; margin: 0 auto; }
+  #panel .judge fieldset { display: grid; grid-template-columns: minmax(13rem, 19rem) auto; align-items: center; justify-content: start; gap: 0.4rem 1.5rem; margin: 0; padding: 0.4rem 0; border: 0; min-width: 0; }
+  #panel .judge legend { float: left; padding: 0; }
+  #panel .marks { display: grid; grid-template-columns: repeat(10, minmax(0, 2.75rem)); gap: 3px; }
+  #panel .marks label { position: relative; display: grid; place-content: center; height: 2.75rem; border: 2px solid #4a443a; cursor: pointer; }
+  #panel .marks label:hover { border-color: var(--paper); }
+  #panel .marks label:has(:checked) { border-color: var(--sodium); background: var(--sodium); color: var(--ink); }
+  #panel .marks label:has(:focus-visible) { outline: 3px solid var(--cue); outline-offset: 2px; }
+  #panel .marks input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  #panel .bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; margin: 2rem calc(-1 * var(--gutter)) 0; padding: 0.9rem var(--gutter); border-top: 2px solid var(--sodium); background: var(--ink); }
+
+  #panel .organizer .photo { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  #panel .organizer .photo img { max-height: 24rem; }
+  #panel .out img { opacity: 0.35; }
+  #panel dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.15rem 1.25rem; margin-top: 1rem; overflow-wrap: anywhere; }
+  #panel dt { color: var(--ash); }
+  #panel .table { overflow-x: auto; }
+  #panel table { border-collapse: collapse; width: 100%; min-width: 46rem; font-variant-numeric: tabular-nums; }
+  #panel th, #panel td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid #3a3430; text-align: left; vertical-align: top; }
+  #panel th { color: var(--ash); font-weight: 400; }
+  #panel .figure { text-align: right; }
+  #panel .links li { padding: 1rem 0; border-top: 2px solid #3a3430; }
+  #panel .links code { display: block; font: inherit; color: var(--ash); overflow-wrap: anywhere; }
+  @media (max-width: 799px) {
+    #panel .organizer .photo { grid-template-columns: minmax(0, 1fr); }
+    #panel .judge fieldset { grid-template-columns: minmax(0, 1fr); }
+    #panel dl { grid-template-columns: minmax(0, 1fr); }
+    #panel dd { margin-bottom: 0.5rem; }
+  }
+</style>
