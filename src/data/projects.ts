@@ -68,7 +68,7 @@ export const projects: Project[] = [
     details: [
       { label: 'Format', value: 'Stage play' },
       { label: 'Original work', value: 'KJ Sanchez' },
-      { label: 'Adaptation', value: 'Yavor Alipiev, based on the original text by KJ Sanchez' },
+      { label: 'Translation', value: 'Yavor Alipiev, from the original text by KJ Sanchez' },
       { label: 'Planned premiere', value: 'March 2027' },
       { label: 'Venue', value: 'Theatre O3, Sofia' },
       { label: 'Performance dates', value: '' },
@@ -77,7 +77,7 @@ export const projects: Project[] = [
       { label: 'Director', value: 'Diana Milusheva' },
       { label: 'Scenography', value: 'Natali-Yoana Raykova' },
       { label: 'Original Text', value: 'KJ Sanchez' },
-      { label: 'Adaptation Script', value: 'Yavor Alipiev' },
+      { label: 'Translator', value: 'Yavor Alipiev' },
       { label: 'Composer', value: 'Aleks Asenov' },
     ],
     cast: [
@@ -87,7 +87,7 @@ export const projects: Project[] = [
       { label: 'Alex / Mar', value: 'Kalin Dinev' },
     ],
     notes: [
-      'The original text of WALDEN (remix) is by KJ Sanchez. For this production, Yavor Alipiev wrote the adaptation script, based on that text.',
+      'The original text of WALDEN (remix) is by KJ Sanchez. For this production, it was translated by Yavor Alipiev.',
       'The production will be presented at Theatre O3, with the premiere planned for March 2027.',
     ],
     links: [
