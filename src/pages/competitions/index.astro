@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Door from '../../components/Door.astro';
+import Room from '../../components/Room.astro';
+import card from '../../assets/competitions-card.jpg';
+import { film, filmPaths, screenplay, screenplayPaths, yearText } from '../../data/competition';
+
+const competitions = [
+  {
+    look: 'film', Art: Door, href: filmPaths.landing, title: 'Vicsin Short Horror Film Competition',
+    line: `${film.maxMinutes} minutes. One horror film.`, prize: film.prize.replace(' USD', ''),
+    facts: `For independent filmmakers. ${film.maxMinutes} minutes at most.`, action: 'Explore film competition',
+  },
+  {
+    look: 'screenplay', Art: Room, href: screenplayPaths.landing, title: 'Vicsin Short Screenplay Competition',
+    line: 'One location. Your story. Your rules.', prize: screenplay.prize.replace(' USD', ''),
+    facts: `For screenwriters. ${screenplay.maxPages} pages at most.`, action: 'Explore screenplay competition',
+  },
+];
+---
+<Base card={card} title="Competitions" description="Two international competitions by Vicsin: short horror films and short screenplays. Both are free to enter.">
+  <header>
+    <h1>Competitions</h1>
+    <p>Two international open calls. Free to enter until April 30, {yearText}.</p>
+  </header>
+  <div class="pair">
+    {competitions.map(({ look, Art, href, title, line, prize, facts, action }) => (
+      <section class={look}>
+        <div class="art"><Art whole /></div>
+        <div class="text">
+          <h2>{title}</h2>
+          <p class="line">{line}</p>
+          <p class="facts">{facts}</p>
+        </div>
+        <p class="prize">{prize} <span>+ trophy</span></p>
+        <a href={href}>{action}</a>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; padding: clamp(2rem, 4vw, 4rem) var(--gutter) clamp(1.75rem, 3vw, 3rem); }
+  h1 { font-size: clamp(4.5rem, 13vw, 14rem); line-height: 0.8; margin-left: -0.01em; }
+  header p { max-width: 24rem; font: 1.0625rem/1.5 var(--script); }
+
+  /* The rows are shared, so both halves line up whatever the length of the text. */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; border-top: 3px solid var(--paper); }
+  section { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; min-width: 0; }
+  section + section { border-left: 3px solid var(--paper); }
+  .art { height: clamp(19rem, 31vw, 36rem); }
+  .text { padding: 2rem clamp(1.25rem, 3vw, 3rem) 1.75rem; padding-left: var(--gutter); display: grid; gap: 0.9rem; align-content: start; }
+  section + section > * { padding-left: clamp(1.25rem, 3vw, 3rem); padding-right: var(--gutter); }
+  section > .art { padding: 1.75rem 0 0; }
+  h2 { font-size: clamp(2.75rem, 5vw, 5.5rem); line-height: 0.88; }
+  .line { font: italic clamp(1.1875rem, 1.7vw, 1.625rem) / 1.35 var(--editorial); }
+  .facts { font: 1.0625rem/1.5 var(--script); }
+  .prize { padding: 0.12em clamp(1.25rem, 3vw, 3rem) 0.16em var(--gutter); font: clamp(3.75rem, 8.4vw, 9rem) / 0.9 var(--poster); text-transform: uppercase; white-space: nowrap; }
+  .film .prize { background: var(--blood); }
+  .screenplay .prize { background: var(--paper) url('/textures/paper.webp'); color: var(--ink); }
+  a { padding: 1.1rem clamp(1.25rem, 3vw, 3rem) 1.25rem var(--gutter); font: clamp(1.75rem, 3vw, 3rem) / 1 var(--poster); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--cue); transition: background-color 0.18s, color 0.18s; }
+  /* The whole half is the link. */
+  a::after { content: ''; position: absolute; inset: 0; }
+  section:hover a { background: var(--paper); color: var(--ink); }
+  a:focus-visible { outline: 0; }
+  a:focus-visible::after { outline: 3px solid var(--cue); outline-offset: -8px; }
+
+  @media (max-width: 799px) {
+    .pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    section { grid-row: auto; grid-template-rows: none; }
+    section + section { border-left: 0; border-top: 3px solid var(--paper); }
+    section + section > * { padding-inline: var(--gutter); }
+    .art { height: 80vw; }
+    .prize { font-size: clamp(4rem, 19vw, 8rem); }
+    h2 { font-size: clamp(2.75rem, 12.5vw, 5.5rem); }
+  }
+</style>

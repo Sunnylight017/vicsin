@@ -24,7 +24,7 @@ export const navigation = [
   { label: 'home', href: '/' },
   { label: 'lore', href: '/lore/' },
   { label: 'misc', href: '/misc/' },
-  { label: 'competition', href: '/competition/' },
+  { label: 'competitions', href: '/competitions/' },
   { label: 'the hotline', href: '/the-hotline/' },
 ];
 

@@ -1,0 +1,113 @@
+---
+import Legal from '../../../layouts/Legal.astro';
+import { screenplay, screenplayPaths as paths, updated } from '../../../data/competition';
+import { dates, identity, mail, type Section } from '../../../lib/legal';
+
+const sections: Section[] = [
+  { title: 'The organiser', body: `
+<p>The Vicsin Short Screenplay Competition is organised by SIN AND SUN under its creative brand Vicsin. In these terms, “Vicsin”, “we” and “us” mean the organiser:</p>
+${identity}
+<p>By sending an application you enter into an agreement with the organiser on these terms. They include the <a href="${paths.agreement}">Submission and Rights Agreement</a>. The film competition is separate and has its own rules.</p>` },
+
+  { title: 'Who can enter', body: `
+<p>The competition is open to writers from any country. Entry is free: there is no fee to apply, to be judged or to receive the prize.</p>
+<p>The participant is the person who fills in the application and who wrote the screenplay. The participant must be at least 16 years old on the day they apply.</p>
+<p>If you wrote the screenplay together with somebody else, one of you applies on behalf of all. Every co-writer must agree to that and be named on the title page.</p>
+<p>People who organise the competition, members of the selection panel and their close family cannot enter.</p>
+<p>You may enter more than one screenplay. Each one needs its own application.</p>` },
+
+  { title: 'Participants aged 16 or 17', body: `
+<p>If you are 16 or 17, your parent or legal guardian must consent to your participation by sending the <a href="${paths.guardian}">consent form</a>. We may contact them to confirm it.</p>
+<p>Until we have that consent, your entry is not final and your screenplay will not be judged. If we do not receive it before the submission deadline, or within a later period we give you in writing, the entry lapses.</p>
+<p>If a participant under 18 wins, we arrange the prize together with their parent or legal guardian.</p>` },
+
+  { title: 'One location', body: `
+<p>The entire story must take place in <strong>one physical location</strong>, from the first page to the last. It can be any place: a house, an apartment, a hotel room, a restaurant, a hospital room, an office, a prison cell, a spaceship or a bunker.</p>
+<p>A location may have more than one room, as a house or a spaceship does, as long as the story never leaves it.</p>
+<p>What happens there is up to you. Any characters, situations, time periods, themes and storytelling techniques are allowed.</p>` },
+
+  { title: 'The screenplay', body: `
+<ul>
+  <li><strong>Length:</strong> at most ${screenplay.maxPages} pages. The title page does not count.</li>
+  <li><strong>Genre:</strong> any. Horror, thriller, drama, comedy, science fiction, romance, mystery, experimental fiction and everything else are welcome.</li>
+  <li><strong>Characters:</strong> any number.</li>
+  <li><strong>Language:</strong> English.</li>
+  <li><strong>Originality:</strong> the screenplay must be an original work written by you. It must not copy or adapt somebody else’s protected work.</li>
+</ul>
+<p>Only the written screenplay is judged. No film has to be made.</p>` },
+
+  { title: 'Format', body: `
+<ul>
+  <li>One PDF file.</li>
+  <li>Industry-standard screenplay formatting.</li>
+  <li>Courier, 12 point.</li>
+  <li>A separate title page with the title of the screenplay and the name of the writer.</li>
+</ul>` },
+
+  { title: 'How to enter and when', body: `
+${dates}
+<p>First send the <a href="${paths.enter}">application form</a>. It does not include the screenplay itself. We then email you instructions on where and how to send it, and by when. The application must reach us before the submission deadline. The screenplay must reach us by the date in those instructions.</p>
+<p>Keep your own copy. If you want to withdraw an entry, write to ${mail} at any time before the winner is announced.</p>` },
+
+  { title: 'Copyright and intellectual property', body: `
+<p><strong>Your screenplay stays yours.</strong> You keep the full ownership and copyright. Entering, being nominated or winning gives us no right to produce, adapt, publish or commercially use it.</p>
+<p>We may only read the screenplay and share it confidentially with the selection panel, in order to judge it. The <a href="${paths.agreement}">Submission and Rights Agreement</a> sets this out in detail. If we ever want to do more with a screenplay, we have to negotiate a separate agreement with the writer, who is free to refuse.</p>
+<p>You confirm that the screenplay is your own original work, that you own the rights needed to enter it, and that it does not infringe anybody else’s rights.</p>` },
+
+  { title: 'Judging', body: `
+<p>Screenplays are judged by a selection panel of people with relevant knowledge of screenwriting and cinema. The panel may include screenwriters, film directors, producers, script editors, film critics and other people with relevant professional or creative experience. Its members may be paid or may take part voluntarily.</p>
+<p>The panel considers the story, the characters, the dialogue, the craft of the writing and how well the screenplay uses its single location. Genre gives no advantage or disadvantage. Vicsin announces the nominees and, from among them, one winning screenplay, on the basis of the panel’s evaluation.</p>
+<p>A panel member who has a personal or professional connection to a screenplay or its writer does not judge it. Artistic decisions are final. This does not limit your right to challenge a breach of these terms or of the law.</p>` },
+
+  { title: 'The prize', body: `
+<p>There is one prize, for one winning screenplay:</p>
+<ul>
+  <li>${screenplay.prize} in cash;</li>
+  <li>an exclusive Vicsin trophy.</li>
+</ul>
+<p>The prize goes to the participant who entered the screenplay. Sharing it with any co-writers is up to them. The prize is an award. It is not a payment for rights in the screenplay.</p>
+<p>We pay the cash prize by bank transfer within 60 days after the winner has given us the details we need for the payment. If the winner’s bank cannot receive US dollars, we pay the equivalent in euro or another agreed currency at the exchange rate on the day of payment. How the trophy is handed over or sent is agreed with the winner. It cannot be exchanged for money.</p>
+<p>The amount stated is before tax. If the law requires us to withhold tax or report the payment, we do so and give the winner a document that shows it. The winner is responsible for any other tax on the prize in their own country.</p>` },
+
+  { title: 'Announcing the winner', body: `
+<p>We contact the nominees and the winner by email and announce them on vicsin.eu and on Vicsin’s social media. The announcement gives the title and genre of the screenplay, the name of the writer and any co-writers, and the country. We quote or describe the screenplay beyond that only if the writer has agreed to it separately.</p>
+<p>If the winner does not answer within 30 days after our first email, and we have also sent a reminder, or if the winner is disqualified, another nominated screenplay may be chosen.</p>` },
+
+  { title: 'Disqualification', body: `
+<p>We may disqualify an entry if:</p>
+<ul>
+  <li>the participant or the screenplay does not meet these terms, for example because the story leaves its one location or is longer than ${screenplay.maxPages} pages;</li>
+  <li>the screenplay is not original or infringes somebody else’s rights;</li>
+  <li>its content is illegal under Bulgarian or European Union law;</li>
+  <li>the application contains information that is false or misleading in a way that matters;</li>
+  <li>the participant tries to influence the selection panel or manipulate the result.</li>
+</ul>
+<p>Before we disqualify an entry we tell you why and give you a reasonable time to answer and, where possible, to fix the problem. We may skip this step if the content is clearly illegal. If the prize has already been awarded on the basis of plagiarism or a false identity, we may ask for it back.</p>` },
+
+  { title: 'Responsibility', body: `
+<p>You are responsible for your screenplay and for what you tell us about it. If somebody brings a justified claim against us because you did not have the rights you confirmed, you compensate us for the reasonable costs and losses that follow directly from it, to the extent that you are at fault. We will tell you about such a claim promptly and let you respond to it.</p>
+<p>We take reasonable care of the entries. We are not responsible for losses caused by events outside our reasonable control, or by failures of internet, email or other services that we do not run.</p>
+<p>Nothing in these terms excludes or limits our responsibility for intent or gross negligence, for harm to life or health, or for anything else that the law does not allow us to exclude. Your rights as a consumer are not affected.</p>` },
+
+  { title: 'Changes and cancellation', body: `
+<p>We may change these terms or the dates if there is a good reason, such as a change in the law, a technical problem or an event outside our control. We publish every change on this page and email the participants if it affects them. A change does not take away rights you already have, reduce the prize or shorten the time for entering. If you do not agree with a change, you can withdraw your entry at no cost.</p>
+<p>We may postpone or cancel the competition only if we cannot run it properly or lawfully for a reason we could not reasonably prevent, or if there are no screenplays that meet these terms. If we cancel it, we tell all participants, delete the screenplays we received and claim no rights in them.</p>` },
+
+  { title: 'Personal data', body: `
+<p>The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data and submitted screenplays. Agreeing to receive marketing is never a condition for entering.</p>` },
+
+  { title: 'Law and disputes', body: `
+<p>Bulgarian law applies to these terms. If you are a consumer living in another country, you also keep the protection that the mandatory rules of that country give you.</p>
+<p>If something goes wrong, write to ${mail} first and we will try to solve it together. If we cannot, the dispute goes to the competent court in Bulgaria. This does not prevent a consumer from using the courts where they live, when the law gives them that right, or from contacting a consumer protection body.</p>
+<p>If one part of these terms turns out to be invalid, the rest stays in force. The terms are written in English.</p>` },
+];
+---
+<Legal title="Screenplay Competition Rules" description="Rules, Terms and Conditions of the Vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
+  related={[
+    { label: 'Submit your screenplay', href: paths.enter },
+    { label: 'Submission and Rights Agreement', href: paths.agreement },
+    { label: 'Screenplay Competition Privacy Policy', href: paths.privacy },
+    { label: 'Back to the competition', href: paths.landing },
+  ]}>
+  <p>These are the Rules and Terms &amp; Conditions of the Vicsin Short Screenplay Competition.</p>
+</Legal>

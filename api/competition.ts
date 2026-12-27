@@ -1,5 +1,5 @@
-/** Receives the three competition forms and forwards them by email. Settings: src/lib/server.ts. */
-import { closesAt, documentsUpdated } from '../src/data/competition.js';
+/** Receives the forms of both competitions and forwards them by email. Settings: src/lib/server.ts. */
+import { closesAt } from '../src/data/competition.js';
 import { askedFields, forms, plain, validate, type FormName, type Values } from '../src/lib/competition.js';
 import { deliver, readForm, reply } from '../src/lib/server.js';
 
@@ -10,7 +10,7 @@ export async function POST(request: Request): Promise<Response> {
   if (typeof input.form !== 'string' || !Object.hasOwn(forms, input.form)) return reply(400, { error: 'unknown-form' });
   const form = input.form as FormName;
   const now = Date.now();
-  if (form === 'entry' && now >= closesAt) return reply(410, { error: 'closed' });
+  if (forms[form].closes && now >= closesAt) return reply(410, { error: 'closed' });
 
   const values: Values = {};
   for (const { name, type } of forms[form].fields) {
@@ -32,13 +32,13 @@ export async function POST(request: Request): Promise<Response> {
     return field.type === 'textarea' ? `\n${field.label}:\n${value}\n` : `${field.label}: ${value}`;
   });
   if (waiting) lines.unshift('UNDER 18: not final until the parent or guardian has sent the consent form.\n');
-  lines.push('', `Received: ${new Date(now).toISOString()}`, `Documents as updated on: ${documentsUpdated}`);
+  lines.push('', `Received: ${new Date(now).toISOString()}`, `Documents as updated on: ${forms[form].documents}`);
 
   return deliver({
     form: forms[form].subject,
     sender: 'vicsin competition',
     replyTo: String(values.email),
-    subject: `${forms[form].subject}${waiting ? ' (guardian consent needed)' : ''}: ${values.film}, ${values.name}`,
+    subject: `${forms[form].subject}${waiting ? ' (guardian consent needed)' : ''}: ${values[forms[form].work]}, ${values.name}`,
     text: `${lines.join('\n')}\n`,
   });
 }

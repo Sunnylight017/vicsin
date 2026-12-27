@@ -1,0 +1,27 @@
+---
+import CompetitionLanding from '../../../layouts/CompetitionLanding.astro';
+import Room from '../../../components/Room.astro';
+import card from '../../../assets/screenplay-card.jpg';
+import { screenplay, screenplayPaths } from '../../../data/competition';
+---
+<CompetitionLanding
+  look="screenplay"
+  card={card}
+  title="Short Screenplay Competition"
+  description={`An international open call for original short screenplays. One location, any genre, ${screenplay.maxPages} pages at most. Free to enter, ${screenplay.prize} and an exclusive Vicsin trophy.`}
+  heading={['Vicsin Short', 'Screenplay', 'Competition']}
+  tagline="One location. Your story. Your rules."
+  open="An international open call for original short screenplays. We don’t care what genre you write. We care about the story you tell."
+  submit="Submit your screenplay"
+  requirements={[`${screenplay.maxPages} pages at most`, 'One physical location', 'Any genre', 'Any number of characters', 'Written in English', 'Writers aged 16 and over', 'Completely free to enter']}
+  prize={screenplay.prize}
+  how="How it works"
+  steps={['Submit your application.', 'Receive instructions for screenplay delivery.', 'Your screenplay is reviewed by the selection panel.', 'Nominations are announced in May.', 'The winner is announced in June.']}
+  paths={screenplayPaths}
+  documents={[
+    { label: 'Competition Rules', href: screenplayPaths.rules },
+    { label: 'Submission & Rights Agreement', href: screenplayPaths.agreement },
+    { label: 'Competition Privacy Policy', href: screenplayPaths.privacy, small: true },
+  ]}>
+  <Room slot="art" />
+</CompetitionLanding>

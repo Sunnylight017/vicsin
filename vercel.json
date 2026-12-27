@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/competition(/.*)?", "destination": "/competitions/film$1", "permanent": true }
+  ]
+}

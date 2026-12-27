@@ -1,0 +1,39 @@
+---
+/** One location: a single lit room with nobody in it yet, and a door that is not quite closed. */
+interface Props { /** Always shown whole; accepted so it can stand beside the door. */ whole?: boolean }
+---
+<svg viewBox="60 90 580 820" aria-hidden="true">
+  <defs>
+    <radialGradient id="wall" gradientUnits="userSpaceOnUse" cx="350" cy="330" r="430">
+      <stop offset="0" stop-color="#dbd1ba" /><stop offset="0.35" stop-color="#a89e88" /><stop offset="0.75" stop-color="#4a443a" /><stop offset="1" stop-color="#1d1a17" />
+    </radialGradient>
+    <radialGradient id="pool" gradientUnits="userSpaceOnUse" cx="350" cy="790" r="330" gradientTransform="translate(0 474) scale(1 0.4)">
+      <stop offset="0" stop-color="#dbd1ba" /><stop offset="0.45" stop-color="#8d8472" /><stop offset="1" stop-color="#1d1a17" />
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbd1ba" stop-opacity="0.55" /><stop offset="1" stop-color="#dbd1ba" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <!-- Ceiling, side walls, back wall, floor. -->
+  <path d="M60 90 L640 90 L520 200 L180 200 Z" fill="#141211" />
+  <path d="M60 90 L180 200 L180 680 L60 910 Z" fill="#1d1a17" />
+  <path d="M640 90 L520 200 L520 680 L640 910 Z" fill="#191715" />
+  <path d="M180 200 H520 V680 H180 Z" fill="url(#wall)" />
+  <path d="M180 680 H520 L640 910 H60 Z" fill="url(#pool)" />
+  <!-- The door, and what is on the other side of it. -->
+  <path d="M404 400 H480 V680 H404 Z" fill="#191715" />
+  <path d="M470 400 H480 V680 H470 Z" fill="#c8372d" />
+  <path d="M470 680 H480 L500 718 H484 Z" fill="#c8372d" />
+  <circle cx="460" cy="546" r="4" fill="#a39c8d" />
+  <!-- The lamp. -->
+  <path d="M350 145 V250" stroke="#0c0b0a" stroke-width="3" />
+  <path d="M322 282 L160 800 H540 L378 282 Z" fill="url(#beam)" />
+  <path d="M338 250 H362 L386 284 H314 Z" fill="#0c0b0a" />
+  <!-- The chair. -->
+  <g fill="#0c0b0a">
+    <path d="M296 800 L372 800 L452 866 L334 866 Z" opacity="0.55" />
+    <path d="M284 600 H294 V706 H360 L376 722 V826 H367 V734 H302 V826 H292 V734 L284 726 Z" />
+    <path d="M284 600 H346 V610 H284 Z M284 628 H346 V636 H284 Z M284 654 H346 V662 H284 Z M338 600 H346 V706 H338 Z M352 722 H359 V798 H352 Z" />
+  </g>
+</svg>
+<style>svg { display: block; width: 100%; height: 100%; }</style>

@@ -1,13 +1,13 @@
 ---
-import Legal from '../../layouts/Legal.astro';
-import { paths } from '../../data/competition';
-import { identity, mail, type Section } from '../../lib/legal';
+import Legal from '../../../layouts/Legal.astro';
+import { filmPaths, updated } from '../../../data/competition';
+import { identity, mail, type Section } from '../../../lib/legal';
 
 const sections: Section[] = [
   { title: 'The parties', body: `
-<p>This agreement is between the person who sends the <a href="${paths.permission}">distribution permission form</a> (“you”) and SIN AND SUN, which works under the creative brand Vicsin (“Vicsin”, “we”):</p>
+<p>This agreement is between the person who sends the <a href="${filmPaths.permission}">distribution permission form</a> (“you”) and SIN AND SUN, which works under the creative brand Vicsin (“Vicsin”, “we”):</p>
 ${identity}
-<p>It starts when we receive your completed form. If you are 16 or 17, it starts only when your parent or legal guardian has also agreed in the <a href="${paths.guardian}">consent form</a>.</p>` },
+<p>It starts when we receive your completed form. If you are 16 or 17, it starts only when your parent or legal guardian has also agreed in the <a href="${filmPaths.guardian}">consent form</a>.</p>` },
 
   { title: 'Separate and optional', body: `
 <p>This agreement is not part of entering the competition. You can enter, be nominated and win without it. It has no effect on how a film is judged.</p>
@@ -75,17 +75,17 @@ ${identity}
 <p>Nothing here limits responsibility for intent or gross negligence, or any other responsibility that the law does not allow the parties to exclude.</p>` },
 
   { title: 'General', body: `
-<p>The <a href="${paths.privacy}">Competition Privacy Policy</a> explains how we use your personal data. This agreement can be changed only if both sides agree in writing. Email is enough.</p>
+<p>The <a href="${filmPaths.privacy}">Competition Privacy Policy</a> explains how we use your personal data. This agreement can be changed only if both sides agree in writing. Email is enough.</p>
 <p>Before we publish or screen a film, we may ask you to sign a paper or electronic copy of this agreement, on the same terms.</p>
 <p>Bulgarian law applies, and disputes that we cannot settle between us go to the competent court in Bulgaria. If you are a consumer, you keep the protection of the mandatory rules of the country where you live and the right to use the courts there, when the law provides it. If one part of the agreement is invalid, the rest stays in force.</p>` },
 ];
 ---
-<Legal title="Distribution and Screening Agreement" description="The optional, non-exclusive licence for promoting, publishing and screening films from the Vicsin Horror Short Film Competition." sections={sections}
+<Legal title="Distribution and Screening Agreement" description="The optional, non-exclusive licence for promoting, publishing and screening films from the Vicsin Horror Short Film Competition." sections={sections} updated={updated.film}
   related={[
-    { label: 'Give permission for your film', href: paths.permission },
-    { label: 'Competition Rules', href: paths.rules },
-    { label: 'Back to the competition', href: paths.landing },
+    { label: 'Give permission for your film', href: filmPaths.permission },
+    { label: 'Competition Rules', href: filmPaths.rules },
+    { label: 'Back to the competition', href: filmPaths.landing },
   ]}>
   <p>Vicsin would like to show selected films from the competition online and in cinemas in Bulgaria. That happens only with your permission. The film remains yours, and you can enter the competition without agreeing to any of this.</p>
-  <p><a class="scratch-link" href={paths.permission}>Give permission for your film</a></p>
+  <p><a class="scratch-link" href={filmPaths.permission}>Give permission for your film</a></p>
 </Legal>

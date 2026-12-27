@@ -1,7 +1,7 @@
 ---
-import Legal from '../../layouts/Legal.astro';
-import { competition, paths } from '../../data/competition';
-import { identity, mail, year, type Section } from '../../lib/legal';
+import Legal from '../../../layouts/Legal.astro';
+import { film, filmPaths, updated } from '../../../data/competition';
+import { dates, identity, mail, type Section } from '../../../lib/legal';
 
 const sections: Section[] = [
   { title: 'The organiser', body: `
@@ -16,14 +16,14 @@ ${identity}
 <p>You may enter more than one film. Each film needs its own application.</p>` },
 
   { title: 'Participants aged 16 or 17', body: `
-<p>If you are 16 or 17, your parent or legal guardian must consent to your participation by sending the <a href="${paths.guardian}">consent form</a>. We may contact them to confirm it.</p>
+<p>If you are 16 or 17, your parent or legal guardian must consent to your participation by sending the <a href="${filmPaths.guardian}">consent form</a>. We may contact them to confirm it.</p>
 <p>Until we have that consent, your entry is not final and your film will not be judged. If we do not receive it before the submission deadline, or within a later period we give you in writing, the entry lapses.</p>
 <p>If a participant under 18 wins, we arrange the prize together with their parent or legal guardian.</p>` },
 
   { title: 'The film', body: `
 <ul>
   <li><strong>Genre:</strong> horror. The theme is completely open, and every subgenre and interpretation of horror is welcome.</li>
-  <li><strong>Duration:</strong> at most ${competition.maxMinutes} minutes, including opening and closing credits.</li>
+  <li><strong>Duration:</strong> at most ${film.maxMinutes} minutes, including opening and closing credits.</li>
   <li><strong>Language:</strong> English, or another language with English subtitles.</li>
   <li><strong>Originality:</strong> the film must be an original work, and you must have the rights and permissions for everything in it.</li>
 </ul>
@@ -47,12 +47,8 @@ ${identity}
 <p>Resolution above Full HD gives no advantage in judging.</p>` },
 
   { title: 'How to enter and when', body: `
-<ul>
-  <li><strong>Submissions:</strong> until 23:59 Sofia time on April 30, ${year}.</li>
-  <li><strong>Nominations:</strong> May ${year}.</li>
-  <li><strong>Winner announcement:</strong> June ${year}.</li>
-</ul>
-<p>First send the <a href="${paths.enter}">application form</a>. It is not a film upload. We then email you instructions on where and how to deliver the film, and by when. The application must reach us before the submission deadline. The film must reach us by the date in those instructions.</p>
+${dates}
+<p>First send the <a href="${filmPaths.enter}">application form</a>. It is not a film upload. We then email you instructions on where and how to deliver the film, and by when. The application must reach us before the submission deadline. The film must reach us by the date in those instructions.</p>
 <p>Keep your own copy of the film. We do not return files. If you want to withdraw an entry, write to ${mail} at any time before the winner is announced.</p>` },
 
   { title: 'Copyright', body: `
@@ -73,7 +69,7 @@ ${identity}
   { title: 'The prize', body: `
 <p>There is one prize, for one winning film:</p>
 <ul>
-  <li>${competition.prize} in cash;</li>
+  <li>${film.prize} in cash;</li>
   <li>an exclusive Vicsin trophy.</li>
 </ul>
 <p>The prize goes to the participant who entered the film. Sharing it with the rest of the team is up to the participant.</p>
@@ -86,7 +82,7 @@ ${identity}
 
   { title: 'Distribution and screenings', body: `
 <p>We would like to promote selected films online and may organise public screenings in Bulgaria. <strong>This is optional and is not part of entering the competition.</strong></p>
-<p>We publish or publicly screen a film only if you give permission in a <a href="${paths.permission}">separate form</a>, under the <a href="${paths.agreement}">Distribution and Screening Agreement</a>. Refusing, giving or withdrawing that permission has no effect on judging or on the prize.</p>
+<p>We publish or publicly screen a film only if you give permission in a <a href="${filmPaths.permission}">separate form</a>, under the <a href="${filmPaths.agreement}">Distribution and Screening Agreement</a>. Refusing, giving or withdrawing that permission has no effect on judging or on the prize.</p>
 <p>Entering, being nominated or winning does not guarantee that a film will be published or screened.</p>` },
 
   { title: 'Disqualification', body: `
@@ -112,7 +108,7 @@ ${identity}
 <p>We may postpone or cancel the competition only if we cannot run it properly or lawfully for a reason we could not reasonably prevent, or if there are no films that meet these terms. If we cancel it, we tell all participants, delete the films we received and claim no rights in them.</p>` },
 
   { title: 'Personal data', body: `
-<p>The <a href="${paths.privacy}">Competition Privacy Policy</a> explains how we use personal data. Agreeing to receive marketing is never a condition for entering.</p>` },
+<p>The <a href="${filmPaths.privacy}">Competition Privacy Policy</a> explains how we use personal data. Agreeing to receive marketing is never a condition for entering.</p>` },
 
   { title: 'Law and disputes', body: `
 <p>Bulgarian law applies to these terms. If you are a consumer living in another country, you also keep the protection that the mandatory rules of that country give you.</p>
@@ -120,12 +116,12 @@ ${identity}
 <p>If one part of these terms turns out to be invalid, the rest stays in force. The terms are written in English.</p>` },
 ];
 ---
-<Legal title="Competition Rules" description="Competition Terms and Conditions of the Vicsin Horror Short Film Competition." sections={sections}
+<Legal title="Competition Rules" description="Competition Terms and Conditions of the Vicsin Horror Short Film Competition." sections={sections} updated={updated.film}
   related={[
-    { label: 'Submit your film', href: paths.enter },
-    { label: 'Competition Privacy Policy', href: paths.privacy },
-    { label: 'Distribution and Screening Agreement', href: paths.agreement },
-    { label: 'Back to the competition', href: paths.landing },
+    { label: 'Submit your film', href: filmPaths.enter },
+    { label: 'Competition Privacy Policy', href: filmPaths.privacy },
+    { label: 'Distribution and Screening Agreement', href: filmPaths.agreement },
+    { label: 'Back to the competition', href: filmPaths.landing },
   ]}>
   <p>These are the Competition Terms and Conditions of the Vicsin Horror Short Film Competition.</p>
 </Legal>
