@@ -3,18 +3,19 @@
 import Base from './Base.astro';
 import type { Section } from '../lib/legal';
 
-interface Props { title: string; description: string; updated: string; sections: Section[]; related: { label: string; href: string }[] }
-const { title, description, updated, sections, related } = Astro.props;
-const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+interface Props { title: string; description: string; updated: string; sections: Section[]; related: { label: string; href: string }[]; lang?: 'en' | 'bg' }
+const { title, description, updated, sections, related, lang = 'en' } = Astro.props;
+const words = lang === 'bg' ? { updated: 'Последна промяна', contents: 'Съдържание', related: 'Още страници' } : { updated: 'Last updated', contents: 'Contents', related: 'Related pages' };
+const id = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} lang={lang}>
   <article>
     <header>
       <h1>{title}</h1>
-      <p class="updated">Last updated: {updated}</p>
+      <p class="updated">{words.updated}: {updated}</p>
       <div class="lead"><slot /></div>
     </header>
-    <nav aria-label="Contents">
+    <nav aria-label={words.contents}>
       <ol>{sections.map((section) => <li><a href={`#${id(section.title)}`}>{section.title}</a></li>)}</ol>
     </nav>
     <div class="text">
@@ -24,7 +25,7 @@ const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
           <Fragment set:html={section.body} />
         </section>
       ))}
-      <aside aria-label="Related pages">
+      <aside aria-label={words.related}>
         {related.map(({ label, href }) => <a class="scratch-link" href={href}>{label}</a>)}
       </aside>
     </div>
@@ -35,6 +36,7 @@ const id = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
   article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 5rem); padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 7vw, 7rem); }
   header { grid-column: 1 / -1; }
   h1 { font-size: clamp(3.75rem, 9.5vw, 10rem); line-height: 0.84; max-width: 14ch; }
+  article:lang(bg) h1 { font-size: clamp(3.125rem, 9.5vw, 10rem); }
   .updated { margin-top: 1.5rem; font: 1rem/1.4 var(--script); color: var(--ash); }
   .lead { margin-top: 1rem; max-width: 40rem; font-size: 1.1875rem; display: grid; gap: 1rem; }
   nav { align-self: start; position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow: auto; }

@@ -1,0 +1,162 @@
+---
+import '../../../styles/bulgarian.css';
+import Base from '../../../layouts/Base.astro';
+import Facade from '../../../components/Facade.astro';
+import card from '../../../assets/photography-card.jpg';
+import { organizer, photography, photographyPaths as paths } from '../../../data/competition';
+
+const { prizes, dates } = photography;
+const subjects = ['Човек', 'Улица', 'Град', 'Сграда', 'Предмет', 'Пейзаж'];
+const timeline = [
+  { when: '24 януари', what: 'Краен срок за изпращане на снимките, до 23:59' },
+  { when: '25–31 януари', what: 'Публично гласуване в Instagram, до 23:59 българско време на 31 януари' },
+  { when: '1 февруари', what: 'Обявяваме победителите' },
+];
+const steps = [
+  'Избери една своя снимка. Нормалната обработка, цветовете и ретушът са позволени.',
+  'Изпрати я през формата тук, на сайта. Не е нужно да я качваш в Instagram.',
+  'Ние я публикуваме в профила на Vicsin със заглавие и номер.',
+  'Хората гласуват с коментар под снимката, а трима фотографи я оценяват независимо един от друг.',
+];
+const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотограф 1', points: 20 }, { who: 'Фотограф 2', points: 20 }, { who: 'Фотограф 3', points: 20 }];
+---
+<Base lang="bg" card={card} title="Photography Competition: The World After Dark" description={`Фотографски конкурс на Vicsin на тема The World After Dark. Една снимка, безплатно участие, срок ${dates.closes}`}>
+  <section class="hero">
+    <div class="facade"><Facade /></div>
+    <h1 lang="en"><span class="over">Vicsin Photography Competition</span> <span class="big">The World</span> <span class="big">After Dark</span></h1>
+    <div class="call">
+      <p class="tagline">Когато се стъмни, светът не изчезва. Става друг. Покажи ни го в една снимка.</p>
+      <p class="open">Приемаме снимки до <strong>{dates.closes}</strong> Участието е безплатно.</p>
+      <div class="actions">
+        <a class="submit" href={paths.enter}>Изпрати снимка</a>
+        <a class="rules" href={paths.rules}>Правила на конкурса</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="theme">
+    <h2 id="theme">Темата е отворена</h2>
+    <div>
+      <p class="subjects">{subjects.map((subject) => <><span>{subject}.</span>{' '}</>)}<span>Или нещо друго.</span></p>
+      <p class="note">Не е нужно да е нощ и не е нужно да е град. Търсим атмосфера, история, емоция или гледна точка.</p>
+    </div>
+  </section>
+
+  <section class="prizes" aria-labelledby="prizes">
+    <h2 id="prizes">Награди</h2>
+    <ol>
+      <li><strong>€{prizes[0]}</strong> <span>Първо място<br />+ трофей <span lang="en" class="brand">Vicsin</span></span></li>
+      <li><strong>€{prizes[1]}</strong> <span>Второ място</span></li>
+      <li><strong>€{prizes[2]}</strong> <span>Трето място</span></li>
+    </ol>
+  </section>
+
+  <section class="timeline" aria-labelledby="timeline">
+    <h2 id="timeline">Дати <span>2027</span></h2>
+    <ol>{timeline.map(({ when, what }) => <li><strong>{when}</strong> <span>{what}</span></li>)}</ol>
+  </section>
+
+  <section class="split" aria-labelledby="how">
+    <h2 id="how">Как да участваш</h2>
+    <div>
+      <ol class="steps">{steps.map((step) => <li>{step}</li>)}</ol>
+      <p class="note">Може да участва всеки, който е навършил 16 години. Под 18 е нужно съгласие от родител. Снимката трябва да е твоя и да не е създадена с изкуствен интелект. Авторските права остават изцяло за теб.</p>
+      <a class="submit" href={paths.enter}>Изпрати снимка</a>
+    </div>
+  </section>
+
+  <section class="decision" aria-labelledby="decision">
+    <h2 id="decision">Кой решава</h2>
+    <ul>{weights.map(({ who, points }) => <li style={`--points: ${points}`}><strong>{points}</strong> <span>{who}</span></li>)}</ul>
+    <p class="note">Най-много 100 точки. Публиката гласува в Instagram. Фотографите гледат композицията, оригиналността, техниката и въздействието и не виждат резултата от гласуването. При равен най-висок резултат победителите са двама и всеки получава €{photography.jointPrize}.</p>
+  </section>
+
+  <section class="split" aria-labelledby="questions">
+    <h2 id="questions">Въпроси?</h2>
+    <a class="mail" lang="en" href={`mailto:${organizer.email}`}>{organizer.email}</a>
+  </section>
+
+  <nav class="papers" aria-label="Документи на конкурса">
+    <a href={paths.rules}>Правила и условия</a>
+    <a href={paths.privacy}>Поверителност</a>
+    <a class="small" href={paths.guardian}>Съгласие от родител или настойник</a>
+  </nav>
+</Base>
+
+<style>
+  .hero { position: relative; isolation: isolate; container-type: inline-size; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(42rem, calc(100svh - var(--nav))); padding: clamp(14rem, 34svh, 24rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem); }
+  .facade { position: absolute; z-index: -1; inset: 0; mask-image: linear-gradient(#000 45%, transparent 92%); }
+  h1 { line-height: 0.8; margin-left: -0.01em; }
+  h1 span { display: block; }
+  .over { font-size: clamp(2.25rem, 4.6cqw, 5.5rem); margin-bottom: 0.35em; }
+  .big { font-size: min(21cqw, 34svh); line-height: 0.8; white-space: nowrap; }
+  .call { margin-top: clamp(1.75rem, 3vw, 2.75rem); display: grid; gap: 0.9rem; }
+  .tagline { max-width: 40rem; text-wrap: balance; font: italic clamp(1.375rem, 2.1vw, 2rem) / 1.35 var(--editorial); }
+  .open { font: 1.0625rem/1.5 var(--script); }
+  .open strong { font-weight: 400; color: var(--sodium); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.25rem; margin-top: 0.75rem; }
+  .submit { display: inline-block; padding: 0.32em 0.7em 0.36em; background: var(--sodium); color: var(--ink); font: clamp(2.25rem, 3.4vw, 3.25rem) / 1 var(--poster); text-transform: uppercase; text-decoration: none; transition: background-color 0.18s; }
+  .submit:hover { background: var(--paper); }
+  .rules { padding: 0.55rem 0; font: 1.0625rem/1.3 var(--script); text-transform: uppercase; text-decoration-thickness: 2px; text-underline-offset: 0.35em; text-decoration-color: var(--sodium); }
+  .rules:hover { text-decoration-thickness: 5px; }
+
+  h2 { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
+  .note { max-width: 44rem; font: 1.0625rem/1.6 var(--script); }
+  .split, .timeline, .decision { padding: clamp(4rem, 8vw, 8rem) var(--gutter); }
+  .split { display: grid; grid-template-columns: 4fr 8fr; gap: 2rem clamp(2rem, 5vw, 5rem); }
+  .subjects { margin-bottom: 1.75rem; font: clamp(3.25rem, 8vw, 9rem) / 0.92 var(--poster); text-transform: uppercase; }
+  .subjects span { white-space: nowrap; }
+  .subjects span:last-child { color: var(--sodium); white-space: normal; }
+
+  .prizes { padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(3.5rem, 7vw, 6rem); background: var(--sodium); color: var(--ink); container-type: inline-size; }
+  .prizes ol { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; align-items: end; gap: 2rem; margin-top: clamp(1.25rem, 2.5vw, 2.25rem); }
+  .prizes strong { display: block; font: 400 17cqw / 0.76 var(--poster); margin-left: -0.02em; }
+  .prizes li:first-child strong { font-size: 27cqw; }
+  .prizes li > span { display: block; min-height: 2.8em; margin-top: 1.1rem; font: clamp(1.0625rem, 1.5vw, 1.5rem) / 1.4 var(--script); }
+  .brand { font-family: inherit; }
+
+  .timeline h2 span { color: var(--sodium); }
+  .timeline ol { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 2.5rem 2.5rem; margin-top: clamp(1.5rem, 3vw, 2.75rem); }
+  .timeline strong { display: block; font: 400 clamp(3.25rem, 6.4vw, 8rem) / 0.85 var(--poster); text-transform: uppercase; white-space: nowrap; }
+  .timeline li span { display: block; max-width: 19rem; margin-top: 1rem; font: 1.0625rem/1.5 var(--script); }
+
+  .timeline + .split { padding-top: 0; }
+  .steps { counter-reset: step; display: grid; gap: 0.9rem; margin-bottom: 2rem; font: clamp(1.125rem, 1.6vw, 1.5rem) / 1.45 var(--script); }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 1.8em 1fr; }
+  .steps li::before { content: counter(step) '.'; color: var(--sodium); }
+  .steps ~ .submit { margin-top: 2rem; }
+
+  .decision { padding-top: 0; }
+  .decision ul { display: flex; gap: 4px; margin: clamp(1.25rem, 2.5vw, 2.25rem) 0 1.75rem; }
+  .decision li { flex: var(--points) 1 0; min-width: 0; padding: 1rem 1rem 1.1rem; background: var(--paper); color: var(--ink); }
+  .decision li:first-child { background: var(--sodium); }
+  .decision strong { display: block; font: 400 clamp(4.5rem, 12vw, 13rem) / 0.8 var(--poster); }
+  .decision li span { display: block; margin-top: 0.9rem; font: clamp(0.9375rem, 1.3vw, 1.25rem) / 1.3 var(--script); }
+  .decision + .split { padding-top: 0; }
+
+  .mail { justify-self: start; font: clamp(2.75rem, 6.2vw, 6.75rem) / 0.98 var(--poster); text-decoration-thickness: 2px; text-underline-offset: 0.14em; text-decoration-color: var(--sodium); }
+  .papers { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem clamp(2rem, 5vw, 5rem); margin: 0 var(--gutter); padding: 2rem 0 clamp(2.5rem, 5vw, 4.5rem); border-top: 2px solid var(--paper); }
+  .papers a { padding: 0.35rem 0; font: clamp(2rem, 3.2vw, 3.25rem) / 1 var(--poster); text-decoration-thickness: 2px; text-underline-offset: 0.16em; text-decoration-color: var(--sodium); }
+  .papers .small { font: 1.0625rem/1.4 var(--script); text-underline-offset: 0.3em; }
+  .mail:hover, .papers a:hover { color: var(--sodium); }
+
+  @media (max-width: 799px) {
+    .hero { padding-top: 38svh; }
+    .facade { mask-image: linear-gradient(#000 38%, transparent 62%); }
+    .over { font-size: 10.4cqw; }
+    .big { font-size: 25cqw; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .subjects { font-size: 17vw; }
+    .prizes ol { grid-template-columns: auto auto; }
+    .prizes li:first-child { grid-column: 1 / -1; }
+    .prizes strong { font-size: 32cqw; }
+    .prizes li:first-child strong { font-size: 56cqw; }
+    .prizes li > span { min-height: 0; }
+    .timeline ol { grid-template-columns: minmax(0, 1fr); }
+    .timeline strong { font-size: 18vw; }
+    .timeline li span { max-width: none; margin-top: 0.6rem; }
+    .decision ul { flex-wrap: wrap; }
+    .decision li { flex: 1 0 0; padding: 0.8rem 0.7rem; }
+    .decision li:first-child { flex-basis: 100%; }
+  }
+</style>

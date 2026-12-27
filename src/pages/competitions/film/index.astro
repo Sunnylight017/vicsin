@@ -1,27 +1,38 @@
 ---
-import CompetitionLanding from '../../../layouts/CompetitionLanding.astro';
+/** The film competition is paused. Its own pages wait in _paused/; see the README. */
+import Base from '../../../layouts/Base.astro';
 import Door from '../../../components/Door.astro';
-import card from '../../../assets/competition-card.jpg';
-import { film, filmPaths } from '../../../data/competition';
+import card from '../../../assets/competitions-card.jpg';
+import { competitionsPath } from '../../../data/competition';
 ---
-<CompetitionLanding
-  look="film"
-  card={card}
-  title="Horror Short Film Competition"
-  description={`An international open call for independent horror filmmakers. Fifteen minutes at most, free to enter, ${film.prize} and an exclusive Vicsin trophy.`}
-  heading={['Vicsin', 'Horror', 'Short Film Competition']}
-  tagline="One film. Fifteen minutes. A little nightmare."
-  open="An international open call for independent horror filmmakers. Show us what you’ve got."
-  submit="Submit your film"
-  requirements={['Horror, in any form', `${film.maxMinutes} minutes at most`, 'English or English subtitles', 'Filmmakers aged 16 and over', 'Completely free to enter']}
-  prize={film.prize}
-  how="How to participate"
-  steps={['Submit your application.', 'Receive upload instructions by email.', 'Your film is reviewed by the selection panel.', 'Wait for the nominations and the winner announcement.']}
-  paths={filmPaths}
-  documents={[
-    { label: 'Competition Rules', href: filmPaths.rules },
-    { label: 'Distribution & Screening Information', href: filmPaths.agreement },
-    { label: 'Competition Privacy Policy', href: filmPaths.privacy, small: true },
-  ]}>
-  <Door slot="art" />
-</CompetitionLanding>
+<Base card={card} title="Something is brewing" description="The Vicsin Short Horror Film Competition is being reworked. It will return.">
+  <section>
+    <div class="door"><Door /></div>
+    <p class="name">Vicsin Short Horror Film Competition</p>
+    <h1>Something <span>is brewing.</span></h1>
+    <p class="line">We closed the door on this one so it could grow in the dark. When it opens again, you will hear it.</p>
+    <p class="note">The competition is being reworked and is not taking films right now.</p>
+    <a class="scratch-link" href={competitionsPath}>See the competitions that are open</a>
+  </section>
+</Base>
+
+<style>
+  section { position: relative; isolation: isolate; container-type: inline-size; overflow: clip; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: max(38rem, calc(100svh - var(--nav))); padding: 2rem var(--gutter) clamp(2.5rem, 5vw, 4.5rem); }
+  .door { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; aspect-ratio: 7 / 10; max-width: 50%; }
+  .name { font: clamp(1.0625rem, 1.4vw, 1.375rem) / 1.4 var(--script); }
+  h1 { margin: 0.12em 0 0.16em -0.01em; font-size: min(23cqw, 38svh); line-height: 0.8; }
+  h1 span { display: block; }
+  .line { max-width: 34rem; text-wrap: balance; font: italic clamp(1.375rem, 2.1vw, 2rem) / 1.35 var(--editorial); }
+  .note { margin: 1rem 0 0.5rem; font: 1.0625rem/1.5 var(--script); }
+
+  /* The light behind the door is not steady. */
+  @media (prefers-reduced-motion: no-preference) {
+    .door { animation: brew 9s infinite; }
+    @keyframes brew { 0%, 61%, 66%, 100% { opacity: 1; } 63% { opacity: 0.55; } 64.5% { opacity: 0.9; } 65% { opacity: 0.35; } 82% { opacity: 0.8; } }
+  }
+  @media (max-width: 799px) {
+    .door { right: auto; left: 50%; translate: -50%; bottom: 40%; max-width: none; }
+    section { padding-top: 34svh; background: linear-gradient(transparent 35%, var(--ink) 58%); }
+    h1 { font-size: 27cqw; }
+  }
+</style>

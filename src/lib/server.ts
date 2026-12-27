@@ -6,12 +6,13 @@
  *   RESEND_API_KEY      secret key from resend.com
  *   CONTACT_TO_EMAIL    where every form on the site is delivered
  *   CONTACT_FROM_EMAIL  optional sender, once vicsin has its own verified domain
+ *   BLOB_READ_WRITE_TOKEN, PHOTOGRAPHY_SECRET: see src/lib/photography-store.ts
  */
 export const reply = (status: number, body: Record<string, unknown>) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 /** Only accept submissions sent from this site's own pages. */
-function sameOrigin(request: Request) {
+export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   if (!origin || !host) return false;

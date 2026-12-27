@@ -10,10 +10,14 @@
   },
   "dependencies": {
     "@fontsource-variable/league-gothic": "^5.3.1",
+    "@fontsource-variable/literata": "^6.0.1",
     "@fontsource-variable/overpass": "^5.3.1",
     "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/libre-caslon-text": "^5.3.1",
+    "@fontsource/pt-mono": "^6.0.0",
+    "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
     "@fontsource/syncopate": "^5.3.1",
+    "@vercel/blob": "^3.0.1",
     "astro": "^7.5.3",
     "sharp": "^0.35.6"
   },

@@ -1,7 +1,7 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import { site } from '../data/site';
-import { filmPaths, screenplayPaths, updated } from '../data/competition';
+import { photographyPaths, screenplayPaths, updated } from '../data/competition';
 import { identity, mail, type Section } from '../lib/legal';
 
 const sections: Section[] = [
@@ -11,7 +11,7 @@ ${identity}
 <p>Vicsin can also be reached at ${site.phone} and at ${site.address}.</p>` },
   { title: 'Using the website', body: `
 <p>You can visit the website free of charge and without an account. By using it you agree to these terms. If you do not agree with them, please do not use the website.</p>
-<p>Each competition has its own rules: the <a href="${filmPaths.rules}">film competition</a> and the <a href="${screenplayPaths.rules}">screenplay competition</a>. If they differ from these terms, those rules apply to that competition.</p>` },
+<p>Each competition has its own rules: the <a href="${screenplayPaths.rules}">screenplay competition</a> and the <a href="${photographyPaths.rules}">photography competition</a> (in Bulgarian). If they differ from these terms, those rules apply to that competition.</p>` },
   { title: 'What you find here', body: `
 <p>The website presents creative projects in theatre, film and literature. We try to keep it accurate, but dates, casts, venues and plans change, and some projects are still in development. The information is general and is not a binding offer.</p>
 <p>The website does not sell anything. If tickets are offered through another website, the terms of that seller apply to the purchase.</p>` },

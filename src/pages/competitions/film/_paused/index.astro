@@ -1,0 +1,27 @@
+---
+import CompetitionLanding from '../../../../layouts/CompetitionLanding.astro';
+import Door from '../../../../components/Door.astro';
+import card from '../../../../assets/competition-card.jpg';
+import { film, filmPaths } from '../../../../data/competition';
+---
+<CompetitionLanding
+  look="film"
+  card={card}
+  title="Horror Short Film Competition"
+  description={`An international open call for independent horror filmmakers. Fifteen minutes at most, free to enter, ${film.prize} and an exclusive Vicsin trophy.`}
+  heading={['Vicsin', 'Horror', 'Short Film Competition']}
+  tagline="One film. Fifteen minutes. A little nightmare."
+  open="An international open call for independent horror filmmakers. Show us what you’ve got."
+  submit="Submit your film"
+  requirements={['Horror, in any form', `${film.maxMinutes} minutes at most`, 'English or English subtitles', 'Filmmakers aged 16 and over', 'Completely free to enter']}
+  prize={film.prize}
+  how="How to participate"
+  steps={['Submit your application.', 'Receive upload instructions by email.', 'Your film is reviewed by the selection panel.', 'Wait for the nominations and the winner announcement.']}
+  paths={filmPaths}
+  documents={[
+    { label: 'Competition Rules', href: filmPaths.rules },
+    { label: 'Distribution & Screening Information', href: filmPaths.agreement },
+    { label: 'Competition Privacy Policy', href: filmPaths.privacy, small: true },
+  ]}>
+  <Door slot="art" />
+</CompetitionLanding>

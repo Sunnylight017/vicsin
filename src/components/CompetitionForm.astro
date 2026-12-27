@@ -1,16 +1,16 @@
 ---
-import { closesAt } from '../data/competition';
-import { forms, type FormName } from '../lib/competition';
+import { forms, wording, type FormName } from '../lib/competition';
 
 interface Props { form: FormName }
 const { form } = Astro.props;
-const { fields, send, closes } = forms[form];
+const { fields, send, closes, endpoint, language } = forms[form];
+const words = wording[language];
 const link = (label: string) =>
-  label.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1<span class="hidden"> (opens in a new tab)</span></a>');
+  label.replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href="$2" target="_blank">$1<span class="hidden"> (${words.newTab})</span></a>`);
 const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `${name}-error`].filter(Boolean).join(' ');
 ---
-<div class="entry" data-form={form} data-closes={closes && Number.isFinite(closesAt) ? closesAt : undefined}>
-  <form action="/api/competition" method="post" novalidate>
+<div class="entry" data-form={form} data-closes={closes}>
+  <form action={endpoint} method="post" novalidate>
     {fields.map((field) => {
       const { name, label, hint, when } = field;
       const described = describedBy(name, hint);
@@ -18,7 +18,7 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
       if (field.type === 'statement') return (
         <div class="field tick" {...conditional}>
           <input id={name} name={name} type="checkbox" required={!field.optional} aria-describedby={described} />
-          <label for={name}><Fragment set:html={link(label)} />{field.optional && <span class="optional"> (optional)</span>}</label>
+          <label for={name}><Fragment set:html={link(label)} />{field.optional && <span class="optional"> ({words.optional})</span>}</label>
           <p class="error" id={`${name}-error`}></p>
         </div>
       );
@@ -35,6 +35,18 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
           <p class="error" id={`${name}-error`}></p>
         </fieldset>
       );
+      if (field.type === 'photo') return (
+        <div class="field photo">
+          <label for={name}>{label}</label>
+          <p class="hint" id={`${name}-hint`}>{hint}</p>
+          <div class="file">
+            <input id={name} name={name} type="file" accept="image/*" required aria-describedby={described} />
+            <span class="pick" aria-hidden="true">Избери файл</span> <span class="chosen">Няма избран файл</span>
+          </div>
+          <img class="preview" alt="Избраната снимка" hidden />
+          <p class="error" id={`${name}-error`}></p>
+        </div>
+      );
       return (
         <div class="field" {...conditional}>
           <label for={name}>{label}</label>
@@ -48,14 +60,15 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
     })}
     <button type="submit">{send}</button>
     <p class="status" role="alert"></p>
-    <noscript><p>This form needs JavaScript to be sent.</p></noscript>
+    <noscript><p>{words.noScript}</p></noscript>
   </form>
   <div class="sent" tabindex="-1" hidden><slot name="sent" /></div>
   <div class="closed" hidden><slot name="closed" /></div>
 </div>
 
 <script>
-  import { forms, validate, type FormName, type Values } from '../lib/competition';
+  import { forms, validate, wording, type FormName, type Values } from '../lib/competition';
+  import { preparePhoto } from '../lib/photo';
 
   const root = document.querySelector<HTMLElement>('.entry')!;
   const name = root.dataset.form as FormName;
@@ -63,7 +76,8 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
   const sent = root.querySelector<HTMLElement>('.sent')!;
   const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
   const status = form.querySelector<HTMLElement>('.status')!;
-  const { fields, send } = forms[name];
+  const { fields, send, endpoint, language } = forms[name];
+  const words = wording[language];
 
   const close = () => { form.hidden = true; root.querySelector<HTMLElement>('.closed')!.hidden = false; };
   if (root.dataset.closes && Date.now() >= Number(root.dataset.closes)) close();
@@ -74,6 +88,43 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
     if (f.type === 'choice') return [f.name, inputs(f.name).find((i) => i.checked)?.value ?? ''];
     return [f.name, inputs(f.name)[0].value];
   }));
+
+  /** The photograph is made ready as soon as it is chosen, so a problem shows at once. */
+  const file = form.querySelector<HTMLInputElement>('input[type=file]');
+  let photo: Promise<Blob> | undefined;
+  let photoProblem = '';
+  const choose = () => {
+    const preview = form.querySelector<HTMLImageElement>('.preview')!;
+    URL.revokeObjectURL(preview.src);
+    preview.hidden = true;
+    const chosen = file!.files?.[0];
+    if (chosen) photoProblem = '';
+    form.querySelector('.chosen')!.textContent = chosen?.name ?? 'Няма избран файл';
+    if (!chosen) return void (photo = undefined);
+    const current = (photo = preparePhoto(chosen));
+    current.then(
+      (blob) => {
+        if (photo !== current) return;
+        preview.src = URL.createObjectURL(blob);
+        preview.hidden = false;
+      },
+      (error: Error) => {
+        if (photo !== current) return;
+        file!.value = '';
+        photo = undefined;
+        form.querySelector('.chosen')!.textContent = 'Няма избран файл';
+        photoProblem = error.message;
+        show(check(values()), (field) => field === 'photo');
+      },
+    );
+  };
+  file?.addEventListener('change', choose);
+
+  const check = (answers: Values) => {
+    const errors = validate(name, answers);
+    if (errors.photo && photoProblem) errors.photo = photoProblem;
+    return errors;
+  };
   const isMarked = (field: string) => inputs(field)[0].getAttribute('aria-invalid') === 'true';
   const show = (errors: Record<string, string>, only?: (field: string) => boolean) => {
     for (const { name: field } of fields) {
@@ -89,9 +140,10 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
     root.querySelectorAll<HTMLElement>('.sent [data-minor]').forEach((el) => (el.hidden = now.age !== '16 or 17'));
   };
   // Browsers can restore answers when somebody comes back to the page.
-  reveal();
-  addEventListener('pageshow', reveal);
-  form.addEventListener('input', () => { reveal(); show(validate(name, values()), isMarked); });
+  const restore = () => { reveal(); if (file && !photo) choose(); };
+  restore();
+  addEventListener('pageshow', restore);
+  form.addEventListener('input', () => { reveal(); show(check(values()), isMarked); });
 
   let sending = false;
   form.addEventListener('submit', async (e) => {
@@ -99,7 +151,7 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
     if (sending) return;
     status.textContent = '';
     const answers = values();
-    let errors = validate(name, answers);
+    let errors = check(answers);
     const report = () => {
       show(errors);
       const first = fields.find((f) => errors[f.name]);
@@ -110,11 +162,17 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
 
     sending = true;
     submit.setAttribute('aria-disabled', 'true');
-    submit.textContent = 'Sending';
+    submit.textContent = words.sending;
     try {
-      const response = await fetch('/api/competition', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: name, ...answers }),
-      });
+      const text = JSON.stringify({ form: name, ...answers });
+      let request: RequestInit = { headers: { 'Content-Type': 'application/json' }, body: text };
+      if (endpoint === '/api/photography') {
+        const body = new FormData();
+        body.set('answers', text);
+        if (photo) body.set('photo', await photo, 'photo.jpg');
+        request = { body };
+      }
+      const response = await fetch(endpoint, { method: 'POST', ...request });
       const body = await response.json().catch(() => ({}));
       if (response.ok && body.ok) {
         form.hidden = true;
@@ -127,7 +185,7 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
         report();
       } else throw new Error(String(response.status));
     } catch {
-      status.textContent = 'Something went wrong and the form was not sent. Your answers are still here, so please try again in a moment.';
+      status.textContent = words.failed;
     } finally {
       sending = false;
       submit.removeAttribute('aria-disabled');
@@ -144,6 +202,14 @@ const describedBy = (name: string, hint?: string) => [hint && `${name}-hint`, `$
   .hint { font: 1rem/1.45 var(--script); color: var(--ash); }
   input:not([type='checkbox'], [type='radio']), textarea { width: 100%; padding: 0.8rem 0.9rem 0.7rem; border: 3px solid var(--paper); border-radius: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.4 var(--script); }
   input.short { max-width: 9rem; }
+  /* The browser's own button would speak the language of the browser, so it lies unseen over ours. */
+  .file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.7rem 0.8rem; border: 3px solid var(--paper); background: var(--paper); color: var(--ink); font: 1.125rem/1.4 var(--script); }
+  .file input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .file:focus-within { outline: 3px solid var(--cue); outline-offset: 4px; }
+  .file:has([aria-invalid='true']) { border-color: var(--cue); }
+  .pick { padding: 0.4rem 0.9rem; background: var(--ink); color: var(--paper); }
+  .chosen { min-width: 0; overflow-wrap: anywhere; }
+  .preview { justify-self: start; max-height: 24rem; margin-top: 0.5rem; }
   textarea { resize: vertical; min-height: 9rem; }
 
   .tick, .field.tick:not([hidden]) { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0 0.9rem; align-items: start; }
