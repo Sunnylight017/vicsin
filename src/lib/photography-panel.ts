@@ -1,6 +1,6 @@
 /** The private page of the organiser and the three photographers. Runs in the browser. */
 import { photographyPaths } from '../data/competition';
-import { criteria, isMarks, judgeShare, rank, takesPart, type JudgeView, type Marks, type OrganizerPhoto, type OrganizerView, type View } from './photography';
+import { criteria, judgeWeight, publicWeight, rank, takesPart, type JudgeView, type OrganizerPhoto, type OrganizerView, type View } from './photography';
 
 type Child = Node | string | false | null | undefined;
 /** Text always goes in as text, so nothing a participant wrote can run as code. */
@@ -55,89 +55,66 @@ export function start(root: HTMLElement) {
     return node;
   };
 
-  function judge({ role, open, photos, scores, final }: JudgeView) {
-    if (!open) return say('Оценяването започва на 1 февруари 2027 г., когато приключи приемането на снимки. Отвори същия линк тогава.');
-    if (!photos.length) return say('Няма снимки за оценяване.');
-    // Half-filled answers stay on the page; only complete ones are saved.
-    const draft = new Map(photos.map(({ id }) => [id, [...(scores[id] ?? [])] as Marks]));
-    const done = () => photos.filter(({ id }) => isMarks(draft.get(id)));
+  function judge({ role, open, photos, pick }: JudgeView) {
+    if (!open) return say('Изборът започва на 1 февруари 2027 г., когато приключи приемането на снимки. Отвори същия линк тогава.');
+    if (!photos.length) return say('Няма снимки, от които да избираш.');
+    const sent = pick !== null;
+    let chosen = photos.find(({ id }) => id === pick), asked = false;
     const status = el('p', { role: 'status' });
-    const count = el('p');
-    const finish = el('button', { type: 'button', className: 'main' }, 'Предай оценките');
-    let timer = 0, saving = false, dirty = false, asked = false;
-
+    const choice = el('p');
+    const finish = el('button', { type: 'button', className: 'main' });
     const update = () => {
-      count.textContent = `Оценени: ${done().length} от ${photos.length}`;
-      finish.disabled = final || done().length < photos.length;
+      choice.textContent = chosen ? `Твоят избор: „${chosen.title}“` : sent ? 'Избраната снимка вече не участва. Пиши на организатора.' : 'Още не си избрал/а снимка.';
+      finish.textContent = asked ? 'Да, изпрати окончателно' : 'Изпрати избора';
+      finish.disabled = !chosen;
     };
-    const save = async (last = false): Promise<boolean> => {
-      clearTimeout(timer);
-      if (saving) return false;
-      saving = true;
-      dirty = false;
-      status.textContent = 'Записва се…';
-      try {
-        const response = await call({ scores: Object.fromEntries(done().map(({ id }) => [id, draft.get(id)])), final: last });
-        if (!response.ok) throw new Error(String(response.status));
-        status.textContent = `Записано в ${new Date().toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' })}`;
-        return true;
-      } catch {
-        dirty = true;
-        status.textContent = 'Не е записано. Ще опитаме отново при следващата оценка.';
-        return false;
-      } finally {
-        saving = false;
-        if (dirty && !last) timer = window.setTimeout(save, 8000);
-      }
-    };
-    addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
     finish.addEventListener('click', async () => {
       if (!asked) {
         asked = true;
-        finish.textContent = 'Да, предай окончателно';
-        status.textContent = 'След предаването оценките не могат да се променят.';
-        return;
+        status.textContent = 'След изпращането изборът не може да се променя.';
+        return update();
       }
       finish.disabled = true;
-      if (await save(true)) load();
-      else { finish.disabled = false; status.textContent = lost; }
+      status.textContent = 'Изпраща се…';
+      try {
+        const response = await call({ pick: chosen!.id });
+        if (!response.ok) throw new Error(String(response.status));
+        await load();
+        scrollTo(0, 0);
+      } catch {
+        status.textContent = lost;
+        update();
+      }
     });
 
     root.replaceChildren(el('div', { className: 'judge' },
-      el('h1', {}, 'Оценяване'),
-      final
-        ? el('p', { className: 'lead ok' }, 'Оценките ти са предадени. Благодарим! Ако трябва да се поправи нещо, пиши на организатора.')
-        : el('p', { className: 'lead' }, 'Дай на всяка снимка оценка от 1 до 10 по четирите критерия. Твоите оценки тежат 20% от крайния резултат. Оценките се записват сами. Можеш да затвориш страницата и да продължиш по-късно със същия линк.'),
-      !final && el('p', { className: 'lead' }, 'Оценявай самостоятелно. Моля, не гледай гласуването в Instagram, докато не предадеш оценките.'),
-      ...photos.map(({ id, number, title, description }) => {
-        const marks = draft.get(id)!;
-        const total = el('p');
-        const show = () => (total.textContent = isMarks(marks) ? `Средна оценка: ${amount(marks.reduce((a, b) => a + b, 0) / marks.length)} от 10` : '');
-        show();
+      el('h1', {}, 'Избери една снимка'),
+      ...(sent
+        ? [el('p', { className: 'lead ok' }, 'Изборът ти е изпратен. Благодарим! Ако трябва да се поправи нещо, пиши на организатора.')]
+        : [
+          el('p', { className: 'lead' }, `Разгледай всички снимки (${photos.length}) и избери най-силната. Тя получава ${judgeWeight}% от теб.`),
+          el('p', { className: 'lead' }, `Гледай: ${criteria.map((c) => c.toLowerCase()).join(', ')}.`),
+          el('p', { className: 'lead' }, 'Избирай самостоятелно. Моля, не гледай гласуването в Instagram, докато не изпратиш избора си.'),
+        ]),
+      ...photos.map((photo) => {
+        const { id, number, title, description } = photo;
+        const input = el('input', { type: 'radio', name: 'pick', value: id, checked: id === pick, disabled: sent });
+        input.addEventListener('change', () => {
+          chosen = photo;
+          asked = false;
+          status.textContent = '';
+          update();
+        });
         return el('article', { className: 'photo' },
           image(id, title),
           el('div', {},
-            el('p', { className: 'number' }, `Номер ${number}`), el('h3', {}, title), el('p', { className: 'description' }, description)),
-          el('div', {}, ...criteria.map((criterion, i) =>
-            el('fieldset', { disabled: final }, el('legend', {}, criterion),
-              el('div', { className: 'marks' }, ...Array.from({ length: 10 }, (_, n) => {
-                const input = el('input', { type: 'radio', name: `${id}-${i}`, value: String(n + 1), checked: marks[i] === n + 1 });
-                input.addEventListener('change', () => {
-                  marks[i] = n + 1;
-                  show();
-                  update();
-                  if (!isMarks(marks)) return;
-                  dirty = true;
-                  clearTimeout(timer);
-                  timer = window.setTimeout(save, 4000);
-                });
-                return el('label', {}, input, String(n + 1));
-              })))), total));
+            el('p', { className: 'number' }, `Номер ${number}`), el('h3', {}, title), el('p', { className: 'description' }, description),
+            (!sent || id === pick) && el('label', { className: 'pick' }, input, sent ? 'Твоят избор' : 'Избирам тази снимка')));
       }),
-      el('div', { className: 'bar' }, count, !final && finish, status)));
+      el('div', { className: 'bar' }, choice, !sent && finish, status)));
     update();
-    document.title = `Оценяване, фотограф ${role}`;
+    document.title = `Избор на снимка, фотограф ${role}`;
   }
 
   function organizer(view: OrganizerView) {
@@ -167,9 +144,9 @@ export function start(root: HTMLElement) {
       !playing.length && 'няма допуснати снимки',
       waiting.length > 0 && `чакат решение: ${waiting.length}`,
       playing.some(({ votes }) => votes === null) && `липсват гласовете за ${playing.filter(({ votes }) => votes === null).length} снимки`,
-      ...judges.map((j) => (!j.final || playing.some(({ id }) => !j.scores?.[id])) && `фотограф ${j.judge} още не е предал всички оценки`),
+      ...judges.map((j) => (!j.pick ? `фотограф ${j.judge} още не е избрал снимка` : !playing.some(({ id }) => id === j.pick) && `снимката, която фотограф ${j.judge} избра, вече не участва`)),
     ].filter(Boolean);
-    const result = missing.length ? [] : rank(playing.map(({ id, votes }) => ({ id, votes: votes!, marks: judges.map((j) => j.scores![id]) })));
+    const result = missing.length ? [] : rank(playing.map(({ id, votes }) => ({ id, votes: votes! })), judges.map(({ pick }) => pick!));
     const byId = new Map(photos.map((p) => [p.id, p]));
 
     const votes = new Map<string, HTMLInputElement>();
@@ -184,11 +161,11 @@ export function start(root: HTMLElement) {
 
     const download = el('button', { type: 'button' }, 'Свали таблица (CSV)');
     download.addEventListener('click', () => {
-      const head = ['Номер', 'Заглавие', 'Участник', 'Имейл', 'Instagram', 'Възраст', 'Участва', 'Валидни гласове', 'Публика (до 40%)', ...judges.flatMap((j) => [...criteria.map((c) => `Фотограф ${j.judge}: ${c}`), `Фотограф ${j.judge} (до 20%)`]), 'Краен резултат', 'Място', 'Награда'];
+      const head = ['Номер', 'Заглавие', 'Участник', 'Имейл', 'Instagram', 'Възраст', 'Участва', 'Валидни гласове', `Публика (${publicWeight}%)`, ...judges.map((j) => `Фотограф ${j.judge} (${judgeWeight}%)`), 'Краен резултат', 'Място', 'Награда'];
       const rows = photos.map((p) => {
         const r = result.find(({ id }) => id === p.id);
         return [p.number, p.title, p.answers.name, p.answers.email, p.answers.instagram, p.answers.age, takesPart(p) ? 'да' : p.admitted === null ? 'още не е решено' : p.admitted ? 'не, няма съгласие от родител' : 'не е допусната', p.votes ?? '', r ? percent(r.publicShare) : '',
-          ...judges.flatMap((j) => { const m = j.scores?.[p.id]; return m ? [...m, percent(judgeShare(m))] : ['', '', '', '', '']; }), r ? percent(r.total) : '', r?.place ?? '', r ? euro(r.prize) + (r.trophy ? ' + трофей' : '') : ''];
+          ...judges.map((_, i) => (r ? percent(r.judgeShares[i]) : '')), r ? percent(r.total) : '', r?.place ?? '', r ? euro(r.prize) + (r.trophy ? ' + трофей' : '') : ''];
       });
       // A leading apostrophe stops a spreadsheet from running text that looks like a formula.
       const cell = (value: unknown) => `"${String(value).replace(/^(?=[=+\-@\t])/, "'").replaceAll('"', '""')}"`;
@@ -246,7 +223,7 @@ export function start(root: HTMLElement) {
       el('div', { className: 'row' }, download),
 
       el('h2', {}, 'Гласове от Instagram'),
-      el('p', {}, 'След 7 февруари, 23:59, преброй за всяка снимка коментарите, в които е написано заглавието ѝ: по един от всеки истински профил, колкото и пъти да я е написал. Запази и екранни снимки на коментарите.'),
+      el('p', {}, 'След 7 февруари, 23:59, преброй за всяка снимка коментарите, в които е написано заглавието ѝ: по един от всеки истински профил, колкото и пъти да я е написал. Снимката с най-много гласове получава 40%. Запази и екранни снимки на коментарите.'),
       playing.length > 0 && el('div', { className: 'table' }, el('table', {},
         el('thead', {}, el('tr', {}, el('th', {}, 'Снимка'), el('th', {}, 'Валидни гласове'))),
         el('tbody', {}, ...playing.map((p) => {
@@ -257,13 +234,13 @@ export function start(root: HTMLElement) {
       playing.length > 0 && el('div', { className: 'row' }, saveVotes),
 
       el('h2', {}, 'Фотографите'),
-      el('p', {}, 'Изпрати на всеки неговия линк. Те виждат снимките, заглавията и описанията, но не и имената, гласовете или чуждите оценки. Оценяването се отваря на 1 февруари, а ти виждаш оценките, след като ги предадат.'),
+      el('p', {}, 'Изпрати на всеки неговия линк. Те виждат снимките, заглавията и описанията, но не и имената, гласовете или избора на другите. Всеки избира една снимка и ѝ дава 20%. Изборът се отваря на 1 февруари.'),
       el('ul', { className: 'links' }, ...judges.map((j) => {
         const link = `${location.origin}${photographyPaths.panel}#${j.key}`;
         const copy = el('button', { type: 'button' }, 'Копирай линка');
         copy.addEventListener('click', () => navigator.clipboard.writeText(link).then(() => (copy.textContent = 'Копирано'), () => (copy.textContent = 'Маркирай линка и го копирай')));
-        return el('li', {}, el('p', {}, `Фотограф ${j.judge}: ${j.final ? 'предаде оценките' : `оценени ${j.scored} от ${playing.length}`}`), el('code', {}, link),
-          el('div', { className: 'row' }, copy, j.final && twice('Позволи поправка', 'Да, отвори оценките отново', () => send({ action: 'reopen', judge: j.judge }))));
+        return el('li', {}, el('p', {}, `Фотограф ${j.judge}: ${j.pick ? `избра „${byId.get(j.pick)?.title ?? 'изтрита снимка'}“` : 'още не е избрал'}`), el('code', {}, link),
+          el('div', { className: 'row' }, copy, j.pick && twice('Позволи нов избор', 'Да, изтрий избора', () => send({ action: 'reopen', judge: j.judge }))));
       })),
 
       el('h2', {}, 'Снимките'),

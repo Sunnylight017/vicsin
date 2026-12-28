@@ -1,5 +1,5 @@
 /**
- * Where the photography competition keeps its entries, votes and scores:
+ * Where the photography competition keeps its entries, votes and the photographers' choices:
  * a private Vercel Blob store. Runs on the server only.
  *
  * Environment variables, set in Vercel under Settings > Environment Variables:
@@ -10,7 +10,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { BlobNotFoundError, del, get, list, put } from '@vercel/blob';
 import { photography } from '../data/competition.js';
-import { judges, takesPart, type Consent, type Entry, type GalleryPhoto, type Judge, type Marks, type OrganizerPhoto, type Role } from './photography.js';
+import { judges, takesPart, type Consent, type Entry, type GalleryPhoto, type Judge, type OrganizerPhoto, type Role } from './photography.js';
 
 /** Test deployments never touch the real entries. */
 const root = process.env.VERCEL_ENV === 'production' ? 'production' : 'test';
@@ -101,11 +101,9 @@ export interface Decisions { votes: Record<string, number>; admitted: Record<str
 export const readDecisions = async (): Promise<Decisions> => ({ votes: {}, admitted: {}, removed: [], ...(await read<Partial<Decisions>>('decisions.json')) });
 export const saveDecisions = (decisions: Decisions) => keep('organizer', 'decisions.json', decisions);
 
-export interface Scores { scores: Record<string, Marks>; final: boolean }
-export const readScores = async (judge: Judge): Promise<Scores> => (await read<Scores>(`scores/${judge}.json`)) ?? { scores: {}, final: false };
-/** Unfinished scores are only saved; finished ones also go in the history. */
-export const saveScores = (judge: Judge, scores: Scores, remember: boolean) =>
-  remember ? keep(`photographer-${judge}`, `scores/${judge}.json`, scores) : write(`scores/${judge}.json`, scores);
+/** The photograph each photographer chose, or null. */
+export const readPick = async (judge: Judge): Promise<string | null> => (await read<{ pick: string | null }>(`picks/${judge}.json`))?.pick ?? null;
+export const savePick = (judge: Judge, pick: string | null) => keep(`photographer-${judge}`, `picks/${judge}.json`, { pick });
 
 /** The history is never overwritten, so the result can be checked later. */
 async function keep(who: string, path: string, data: unknown) {
@@ -154,7 +152,7 @@ export async function publishGallery() {
 }
 export const readGallery = async (): Promise<GalleryPhoto[]> => (await read<GalleryPhoto[]>('gallery.json', true)) ?? [];
 
-/** Answers, consents, votes, scores, history and the photographs that did not take part. The gallery stays. */
+/** Answers, consents, votes, choices, history and the photographs that did not take part. The gallery stays. */
 export async function deletePersonalData() {
   const gallery = (await read<GalleryPhoto[]>('gallery.json')) ?? [];
   const kept = new Set(['gallery.json', ...gallery.map(({ photo }) => `photos/${photo}.jpg`)]);
