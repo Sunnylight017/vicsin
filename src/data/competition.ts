@@ -22,25 +22,27 @@ export const screenplay = {
   maxPages: 20,
 };
 
-/** The photography competition has its own timetable and is in Bulgarian. */
+/** The photography competition has its own timetable, is in Bulgarian and is only for people who live in Bulgaria. */
 export const photography = {
-  name: 'Vicsin Photography Competition',
+  name: 'vicsin Photography Competition',
   theme: 'The World After Dark',
   prizes: [100, 30, 20],
   /** Each of the joint winners gets this when the highest final scores are equal. */
   jointPrize: 75,
-  /** Midnight in Sofia (UTC+2) after January 24, after January 31, and at the start of February 1, 2027. */
-  closesAt: Date.UTC(2027, 0, 24, 22),
-  votingEndsAt: Date.UTC(2027, 0, 31, 22),
-  /** Entries are deleted from the storage from this day on (api/photography-cleanup.ts). */
-  deleteFrom: Date.UTC(2027, 7, 1),
+  /** Midnight in Sofia (UTC+2) at the end of January 31, 2027. The voting, the judging and the gallery open then. */
+  closesAt: Date.UTC(2027, 0, 31, 22),
+  /** Everything except the published photographs is deleted from this day on (api/photography-cleanup.ts). */
+  deleteFrom: Date.UTC(2027, 7, 9),
   dates: {
-    closes: '24 януари 2027 г.',
-    voting: '25–31 януари 2027 г.',
-    votingEnds: '31 януари 2027 г.',
-    winners: '1 февруари 2027 г.',
-    deleted: '1 август 2027 г.',
+    closes: '31 януари 2027 г.',
+    votingStarts: '1 февруари 2027 г.',
+    voting: '1–7 февруари 2027 г.',
+    votingEnds: '7 февруари 2027 г.',
+    winners: '9 февруари 2027 г.',
+    deleted: '9 август 2027 г.',
   },
+  /** Who is responsible for the personal data. Shown only in the privacy policy of this competition. */
+  controller: { name: '„Съни Лайт – Явор Алипиев“ ЕТ', registrationNumber: '205969959' },
 };
 
 /** Legal details of the organiser. Fill in from the official registration. */
@@ -60,7 +62,7 @@ export const organizer = {
 export const updated = {
   film: '26 December 2026',
   screenplay: '27 December 2026',
-  photography: '27 декември 2026 г.',
+  photography: '28 декември 2026 г.',
   website: '27 December 2026',
   cookies: '26 December 2026',
 };
@@ -92,6 +94,7 @@ export const photographyPaths = {
   rules: '/competitions/photography/rules/',
   privacy: '/competitions/photography/privacy/',
   guardian: '/competitions/photography/guardian-consent/',
+  gallery: '/competitions/photography/gallery/',
   /** For the organiser and the three photographers only. Not linked from the site. */
   panel: '/competitions/photography/panel/',
 };

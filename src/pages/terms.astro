@@ -1,14 +1,14 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site } from '../data/site';
+import { privacyPolicy, site } from '../data/site';
 import { photographyPaths, screenplayPaths, updated } from '../data/competition';
 import { identity, mail, type Section } from '../lib/legal';
 
 const sections: Section[] = [
   { title: 'Who runs this website', body: `
-<p>vicsin.eu is the website of Vicsin, a creative brand of SIN AND SUN. In these terms, “we” and “us” mean SIN AND SUN.</p>
+<p>vicsin.eu is the website of vicsin, a creative brand of SIN AND SUN. In these terms, “we” and “us” mean SIN AND SUN.</p>
 ${identity}
-<p>Vicsin can also be reached at ${site.phone} and at ${site.address}.</p>` },
+<p>vicsin can also be reached at ${site.phone} and at ${site.address}.</p>` },
   { title: 'Using the website', body: `
 <p>You can visit the website free of charge and without an account. By using it you agree to these terms. If you do not agree with them, please do not use the website.</p>
 <p>Each competition has its own rules: the <a href="${screenplayPaths.rules}">screenplay competition</a> and the <a href="${photographyPaths.rules}">photography competition</a> (in Bulgarian). If they differ from these terms, those rules apply to that competition.</p>` },
@@ -37,7 +37,7 @@ ${identity}
 <p>We run the website with reasonable care, but we cannot promise that it will always be available or free of errors. As far as the law allows, we are not responsible for losses that come from relying on general information here, or from interruptions outside our control.</p>
 <p>Nothing in these terms excludes or limits responsibility for intent or gross negligence, for harm to life or health, or any other responsibility that the law does not allow us to exclude. Your rights as a consumer are not affected.</p>` },
   { title: 'Personal data and cookies', body: `
-<p>See the <a href="/privacy/">Privacy Policy</a> and the <a href="/cookies/">Cookie Policy</a>.</p>` },
+<p>${privacyPolicy ? 'See the <a href="/privacy/">Privacy Policy</a> and the <a href="/cookies/">Cookie Policy</a>.' : `We use what you send us only to answer you or to run the competition you enter. For questions about your data, write to ${mail}. See also the <a href="/cookies/">Cookie Policy</a>.`}</p>` },
   { title: 'General', body: `
 <p>We may update these terms. The version on this page applies from the date shown at the top.</p>
 <p>Bulgarian law applies, and disputes go to the competent court in Bulgaria. If you are a consumer in another country, you keep the protection of its mandatory rules and the right to use the courts there, when the law provides it. Please write to ${mail} first, because most problems can be solved that way.</p>

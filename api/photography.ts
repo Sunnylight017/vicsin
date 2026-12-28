@@ -1,11 +1,20 @@
 /** Receives photographs and guardian consents for the photography competition and stores them. */
+import sharp from 'sharp';
 import { forms, instagramName, readValues, validate, type FormName } from '../src/lib/competition.js';
-import { hasEntry, idOf, saveConsent, saveEntry } from '../src/lib/photography-store.js';
+import { hasEntry, idOf, publishGallery, saveConsent, saveEntry } from '../src/lib/photography-store.js';
 import { deliver, reply, sameOrigin } from '../src/lib/server.js';
 
 /** Vercel refuses requests over 4.5 MB. The page makes the photograph smaller than this before sending it. */
 const maxPhoto = 4_200_000;
-const isJpeg = (bytes: Uint8Array) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+/** Its size in pixels, if it really is a JPG. */
+async function measure(bytes: Uint8Array) {
+  try {
+    const { format, width, height } = await sharp(bytes).metadata();
+    return format === 'jpeg' ? { width, height } : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** A brake on floods: at most this many stored forms from one address in an hour. */
 const perHour = 10;
@@ -37,7 +46,8 @@ export async function POST(request: Request): Promise<Response> {
 
   const values = readValues(form, input);
   const photo = upload instanceof Blob && upload.size <= maxPhoto ? new Uint8Array(await upload.arrayBuffer()) : undefined;
-  if (form === 'photography') values.photo = photo && isJpeg(photo) ? 'photo.jpg' : '';
+  const size = photo && (await measure(photo));
+  if (form === 'photography') values.photo = size ? 'photo.jpg' : '';
   const errors = validate(form, values);
   if (Object.keys(errors).length) return reply(422, { error: 'invalid', errors });
 
@@ -51,10 +61,11 @@ export async function POST(request: Request): Promise<Response> {
       if (tooMany(request, now)) return reply(429, { error: 'too-many' });
       const { photo: _name, ...answers } = values;
       answers.instagram = instagramName(String(answers.instagram));
-      if (!(await saveEntry({ id, submittedAt, documents, answers }, photo!))) return reply(422, taken);
+      if (!(await saveEntry({ id, submittedAt, documents, answers, ...size! }, photo!))) return reply(422, taken);
     } else {
       if (tooMany(request, now)) return reply(429, { error: 'too-many' });
       await saveConsent(idOf(String(values.participantEmail)), { submittedAt, documents, answers: values });
+      await publishGallery();
     }
   } catch (error) {
     console.error(`${form}: not stored.`, error);
@@ -69,7 +80,7 @@ export async function POST(request: Request): Promise<Response> {
     replyTo: String(values.email),
     subject: `${subject}${minor ? ' (чака съгласие от родител)' : ''}: ${values.photograph}, ${values.name}`,
     text: form === 'photography'
-      ? `${values.name} изпрати снимката „${values.photograph}“.\n${minor ? '\nУчастникът е под 18 години. Снимката участва само ако родител или настойник изпрати съгласие до крайния срок.\n' : ''}\nСнимката и всички данни са в страницата за организатора.\n`
+      ? `${values.name} изпрати снимката „${values.photograph}“.\n${minor ? '\nУчастникът е под 18 години. Снимката участва само ако родител или настойник изпрати съгласие до крайния срок.\n' : ''}\nРазгледай я и я допусни или не в страницата за организатора.\n`
       : `${values.name} (${values.relationship}) даде съгласие за участието на ${values.participant}.\n\nСъгласието се вижда при снимката в страницата за организатора.\n`,
   });
   return reply(200, { ok: true });

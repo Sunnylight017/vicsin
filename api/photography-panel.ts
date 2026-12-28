@@ -1,26 +1,8 @@
 /** The private pages of the organiser and the three photographers. Each has a link with its own key. */
 import { photography } from '../src/data/competition.js';
-import { isMarks, judges, takesPart, type Judge, type OrganizerPhoto, type Role, type View } from '../src/lib/photography.js';
-import { deleteEntry, isId, keyOf, readConsent, readDecisions, readEntries, readPhoto, readScores, roleOf, saveDecisions, saveScores } from '../src/lib/photography-store.js';
+import { isMarks, judges, takesPart, type Judge, type Role, type View } from '../src/lib/photography.js';
+import { allPhotos, deleteEntry, isId, keyOf, publishGallery, readDecisions, readEntries, readPhoto, readScores, roleOf, saveDecisions, saveScores } from '../src/lib/photography-store.js';
 import { readForm, reply } from '../src/lib/server.js';
-
-async function allPhotos(): Promise<OrganizerPhoto[]> {
-  const [entries, decisions] = await Promise.all([readEntries(), readDecisions()]);
-  // The number is the order of arrival. Deleted entries keep their place in it.
-  const order = [...entries.map(({ submittedAt, id }) => submittedAt + id), ...decisions.removed].sort();
-  const photos = entries.map(async ({ id, submittedAt, documents, answers }): Promise<OrganizerPhoto> => {
-    const needsConsent = answers.age === '16 or 17';
-    return {
-      id, submittedAt, documents, answers, needsConsent,
-      number: order.indexOf(submittedAt + id) + 1,
-      title: String(answers.photograph), description: String(answers.description),
-      consent: needsConsent ? await readConsent(id) : null,
-      excluded: decisions.excluded[id] ?? null,
-      votes: decisions.votes[id] ?? null,
-    };
-  });
-  return (await Promise.all(photos)).sort((a, b) => a.number - b.number);
-}
 
 async function view(role: Role): Promise<View> {
   const photos = await allPhotos();
@@ -67,19 +49,19 @@ async function change(role: Role, input: Record<string, unknown>): Promise<Respo
   }
   if (!isId(input.id)) return bad;
   const { id } = input;
-  if (input.action === 'exclude') {
-    const reason = typeof input.reason === 'string' ? input.reason.trim().slice(0, 500) : '';
-    if (!reason) return bad;
-    return void (await saveDecisions({ ...decisions, excluded: { ...decisions.excluded, [id]: reason } }));
+  if (input.action === 'admit') {
+    if (typeof input.admitted !== 'boolean') return bad;
+    await saveDecisions({ ...decisions, admitted: { ...decisions.admitted, [id]: input.admitted } });
+    return void (await publishGallery());
   }
-  const { [id]: _reason, ...excluded } = decisions.excluded;
-  if (input.action === 'include') return void (await saveDecisions({ ...decisions, excluded }));
   if (input.action === 'delete') {
     const entry = (await readEntries()).find((e) => e.id === id);
     if (!entry) return bad;
     const { [id]: _votes, ...votes } = decisions.votes;
-    await saveDecisions({ votes, excluded, removed: [...decisions.removed, entry.submittedAt + id] });
-    return void (await deleteEntry(id));
+    const { [id]: _admitted, ...admitted } = decisions.admitted;
+    await saveDecisions({ votes, admitted, removed: [...decisions.removed, entry.submittedAt + id] });
+    await deleteEntry(id);
+    return void (await publishGallery());
   }
   return bad;
 }

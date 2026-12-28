@@ -3,6 +3,7 @@
  * Shared by the pages and by the functions in api/, so both always agree.
  */
 import { closesAt, film as filmFacts, filmPaths, photography as photo, photographyPaths, screenplay as script, screenplayPaths, updated } from '../data/competition.js';
+import { privacyPolicy } from '../data/site.js';
 
 interface Base { name: string; label: string; hint?: string; optional?: boolean; /** Only asked when another answer has this value. */ when?: [name: string, value: string] }
 interface Text extends Base { type: 'text' | 'email' | 'textarea' | 'duration' | 'pages' | 'instagram'; max: number; autocomplete?: string; missing: string }
@@ -77,8 +78,8 @@ export const forms: Record<FormName, Form> = {
     send: 'Send permission',
     fields: [
       name, email, film, age, ...guardian,
-      { name: 'online', label: 'I allow Vicsin to promote the film and publish it online.', type: 'statement', optional: true },
-      { name: 'cinema', label: 'I allow Vicsin to show the film at public cinema screenings in Bulgaria.', type: 'statement', optional: true },
+      { name: 'online', label: 'I allow vicsin to promote the film and publish it online.', type: 'statement', optional: true },
+      { name: 'cinema', label: 'I allow vicsin to show the film at public cinema screenings in Bulgaria.', type: 'statement', optional: true },
       { name: 'rights', label: 'I own the film, or I am authorised to grant this licence for it.', type: 'statement', missing: 'Please confirm that you are able to grant the licence.' },
       { name: 'copyright', label: 'I understand that copyright in the film stays with the filmmaker.', type: 'statement', missing: 'Please confirm that you understand this point.' },
       { name: 'agreement', label: `I accept the [Distribution and Screening Agreement](${filmPaths.agreement}).`, type: 'statement', missing: 'Please accept the agreement to give permission.' },
@@ -131,10 +132,9 @@ export const forms: Record<FormName, Form> = {
     send: 'Изпрати снимката',
     fields: [
       bg.name, bg.email,
-      { ...country, label: 'Държава', missing: 'Напиши държавата, в която живееш.' },
-      { name: 'instagram', label: 'Потребителско име в Instagram', hint: 'Например @vicsin.productions', type: 'instagram', max: 60, missing: 'Напиши потребителското си име в Instagram.' },
-      bg.photograph,
-      { name: 'description', label: 'Кратко описание', hint: 'Какво виждаме, какво се случва или защо я направи. Няколко изречения са достатъчно.', type: 'textarea', max: 1000, missing: 'Опиши снимката с няколко думи.' },
+      { name: 'instagram', label: 'Потребителско име в Instagram', hint: 'Задължително. Без профил в Instagram не можеш да участваш. Например @vicsin.productions', type: 'instagram', max: 60, missing: 'Напиши потребителското си име в Instagram. Без профил не можеш да участваш.' },
+      { ...bg.photograph, hint: 'Задължително. С това заглавие хората ще гласуват за снимката в коментарите.' },
+      { name: 'description', label: 'Кратко описание', hint: 'Задължително. Напиши каквото искаш за снимката.', type: 'textarea', max: 1000, missing: 'Напиши няколко думи за снимката.' },
       { name: 'photo', label: 'Снимка', hint: 'Една снимка, JPG или PNG, поне 1080 пиксела по дългата страна.', type: 'photo', missing: 'Избери снимката, с която участваш.' },
       {
         name: 'age', label: 'Твоята възраст', type: 'choice', missing: 'Потвърди възрастта си. Участниците трябва да са навършили 16 години.',
@@ -143,8 +143,9 @@ export const forms: Record<FormName, Form> = {
       },
       { ...guardian[0], label: 'Име и фамилия на родителя или настойника', missing: 'Напиши името на своя родител или настойник.' },
       { ...guardian[1], label: 'Имейл на родителя или настойника', missing: 'Напиши имейла на своя родител или настойник.' },
+      { name: 'bulgaria', label: 'Живея в България.', type: 'statement', missing: 'Конкурсът е само за хора, които живеят в България.' },
       { name: 'original', label: 'Снимката е моя, оригинална е, не е създадена с изкуствен интелект и притежавам необходимите права върху нея.', type: 'statement', missing: 'Потвърди, че снимката е твоя и че имаш правата върху нея.' },
-      { name: 'publish', label: 'Разрешавам на Vicsin да публикува снимката в своя профил в Instagram за целите на конкурса и гласуването.', type: 'statement', missing: 'Без това разрешение снимката не може да участва в гласуването.' },
+      { name: 'publish', label: 'Разрешавам на vicsin да публикува снимката в своите профили и на сайта и да я показва като участвала в конкурса, без да я продава. Снимката остава моя.', type: 'statement', missing: 'Без това разрешение снимката не може да участва.' },
       { name: 'terms', label: `Приемам [Правилата и условията на конкурса](${photographyPaths.rules}).`, type: 'statement', missing: 'За да участваш, трябва да приемеш правилата.' },
       bg.privacy,
     ],
@@ -160,11 +161,13 @@ export const forms: Record<FormName, Form> = {
       { name: 'participantEmail', label: 'Имейл на участника', hint: 'Същият адрес, който е посочен във формата за участие.', type: 'email', max: 254, missing: 'Напиши имейла, посочен във формата за участие.' },
       bg.photograph,
       { name: 'authority', label: 'Навършил/а съм 18 години и съм родител или настойник на участника.', type: 'statement', missing: 'Само родител или настойник може да даде това съгласие.' },
-      { name: 'consent', label: `Съгласен/а съм участникът да се включи в конкурса при [Правилата и условията](${photographyPaths.rules}), включително снимката да бъде публикувана в Instagram профила на Vicsin.`, type: 'statement', missing: 'Дай съгласието си или затвори страницата, ако не си съгласен/а.' },
+      { name: 'consent', label: `Съгласен/а съм участникът да се включи в конкурса при [Правилата и условията](${photographyPaths.rules}), включително снимката да бъде публикувана в профилите на vicsin и на сайта.`, type: 'statement', missing: 'Дай съгласието си или затвори страницата, ако не си съгласен/а.' },
       bg.privacy,
     ],
   },
 };
+
+if (!privacyPolicy) for (const form of Object.values(forms)) form.fields = form.fields.filter(({ name }) => name !== 'privacy');
 
 /** What the forms say by themselves, in the language of the competition. */
 export const wording = {

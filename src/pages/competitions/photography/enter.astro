@@ -3,15 +3,15 @@ import '../../../styles/bulgarian.css';
 import FormPage from '../../../layouts/FormPage.astro';
 import { photography, photographyPaths as paths } from '../../../data/competition';
 ---
-<FormPage form="photography" title="Изпрати снимка, Photography Competition" heading="Изпрати снимка" description="Участвай във фотографския конкурс на Vicsin The World After Dark. Участието е безплатно.">
-  <p><span lang="en">Vicsin Photography Competition: The World After Dark.</span></p>
-  <p>Един участник, една снимка. Срокът е {photography.dates.closes}, 23:59 българско време. Участието е безплатно.</p>
+<FormPage form="photography" title="Изпрати снимка, Photography Competition" heading="Изпрати снимка" description="Участвай във фотографския конкурс на vicsin The World After Dark. Участието е безплатно.">
+  <p><span lang="en">vicsin Photography Competition: The World After Dark.</span></p>
+  <p>Конкурсът е само за хора, които живеят в България. Един участник, една снимка. Срокът е {photography.dates.closes}, 23:59 българско време. Участието е безплатно.</p>
   <p>Намаляваме снимката до 3000 пиксела по дългата страна и премахваме скритите данни във файла, например мястото на заснемане. Пази оригинала, може да го поискаме от победителите.</p>
   <a class="scratch-link" href={paths.rules}>Прочети правилата</a>
   <Fragment slot="sent">
     <h2>Снимката е при нас</h2>
     <p>Благодарим ти! Снимката и данните ти са получени и записани.</p>
-    <p>На 25 януари ще я публикуваме в <a href="https://www.instagram.com/vicsin.productions/" target="_blank" rel="noopener">Instagram профила на Vicsin<span class="hidden"> (отваря се в нов раздел)</span></a> със заглавие и номер и гласуването започва. Победителите обявяваме на {photography.dates.winners}</p>
+    <p>Ако бъде допусната, от {photography.dates.votingStarts} ще я видиш в <a href="/competitions/photography/gallery/">галерията на сайта</a> и в <a href="https://www.instagram.com/vicsin.productions/" target="_blank" rel="noopener">Instagram профила на vicsin<span class="hidden"> (отваря се в нов раздел)</span></a>. Хората гласуват, като напишат заглавието ѝ в коментар. Победителите обявяваме на {photography.dates.winners} в 12:30 в Instagram и Facebook.</p>
     <div data-minor hidden>
       <p>Тъй като си под 18 години, снимката ще участва само ако твой родител или настойник даде съгласие до {photography.dates.closes}, 23:59. Изпрати му тази форма:</p>
       <a class="scratch-link" href={paths.guardian}>Съгласие от родител или настойник</a>
@@ -19,7 +19,7 @@ import { photography, photographyPaths as paths } from '../../../data/competitio
   </Fragment>
   <Fragment slot="closed">
     <h2>Срокът изтече</h2>
-    <p>Вече не приемаме снимки. Гласуването е в Instagram профила на Vicsin до {photography.dates.votingEnds}, а победителите обявяваме на {photography.dates.winners}</p>
+    <p>Вече не приемаме снимки. Гласуването е в Instagram профила на vicsin до {photography.dates.votingEnds}, а победителите обявяваме на {photography.dates.winners} в 12:30 в Instagram и Facebook.</p>
     <a class="scratch-link" href={paths.landing}>Обратно към конкурса</a>
   </Fragment>
 </FormPage>

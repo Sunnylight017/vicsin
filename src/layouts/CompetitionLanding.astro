@@ -2,6 +2,8 @@
 /** The landing page of one competition: poster, requirements, prize, dates, steps, documents. */
 import type { ImageMetadata } from 'astro';
 import Base from './Base.astro';
+import { small } from '../lib/name';
+import { privacyPolicy } from '../data/site';
 import { organizer, timeline, yearText } from '../data/competition';
 
 interface Props {
@@ -22,7 +24,7 @@ const [over, big, under] = heading;
   <div class={look}>
     <section class="hero">
       <div class="door"><slot name="art" /></div>
-      <h1><span class="over">{over}</span> <span class="big">{big}</span> <span class="under">{under}</span></h1>
+      <h1><span class="over" set:html={small(over)} /> <span class="big">{big}</span> <span class="under">{under}</span></h1>
       <div class="call">
         <p class="tagline">{tagline}</p>
         <p class="open">{open}</p>
@@ -40,7 +42,7 @@ const [over, big, under] = heading;
 
     <section class:list={['prize', { 'stock torn': look === 'screenplay' }]} aria-labelledby="prize">
       <h2 id="prize">The prize</h2>
-      <p><strong>{prize}</strong> <span>+ exclusive Vicsin trophy</span></p>
+      <p><strong>{prize}</strong> <span>+ exclusive <i class="vicsin">vicsin</i> trophy</span></p>
     </section>
 
     <section class="timeline" aria-labelledby="timeline">
@@ -62,7 +64,7 @@ const [over, big, under] = heading;
     </section>
 
     <nav class="papers" aria-label="Competition documents">
-      {documents.map(({ label, href, small }) => <a class:list={{ small }} href={href}>{label}</a>)}
+      {documents.filter(({ href }) => privacyPolicy || !href.endsWith('/privacy/')).map(({ label, href, small }) => <a class:list={{ small }} href={href}>{label}</a>)}
     </nav>
   </div>
 </Base>
@@ -71,7 +73,8 @@ const [over, big, under] = heading;
   .hero { position: relative; isolation: isolate; container-type: inline-size; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(38rem, calc(100svh - var(--nav))); padding: 2rem var(--gutter) clamp(2.5rem, 5vw, 4.5rem); }
   .door { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; aspect-ratio: 7 / 10; max-width: 50%; }
   h1 { line-height: 0.8; margin-left: -0.01em; }
-  h1 span { display: block; }
+  h1 > span { display: block; }
+  .prize i { font-style: normal; }
   .over { font-size: clamp(3rem, 7cqw, 8rem); }
   .big { font-size: min(34cqw, 43svh); line-height: 0.76; margin: 0.06em 0 0.09em -0.02em; }
   .under { font-size: clamp(3rem, 7cqw, 8rem); }

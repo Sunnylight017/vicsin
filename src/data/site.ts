@@ -24,14 +24,20 @@ export const navigation = [
   { label: 'home', href: '/' },
   { label: 'lore', href: '/lore/' },
   { label: 'misc', href: '/misc/' },
-  { label: 'competitions', href: '/competitions/' },
+  { label: 'vicsin Awards', href: '/competitions/' },
   { label: 'the hotline', href: '/the-hotline/' },
 ];
+
+/**
+ * The privacy policies are taken down for now, on request. While this is false, nothing on the
+ * site links to them or asks people to confirm them. The README says how to bring them back.
+ */
+export const privacyPolicy: boolean = false;
 
 /** The legal pages of the whole site, linked from the footer of every page. */
 export const legalPages = [
   { label: 'Terms', href: '/terms/' },
-  { label: 'Privacy', href: '/privacy/' },
+  ...(privacyPolicy ? [{ label: 'Privacy', href: '/privacy/' }] : []),
   { label: 'Cookies', href: '/cookies/' },
 ];
 
