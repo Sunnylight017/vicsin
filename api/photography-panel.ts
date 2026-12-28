@@ -1,7 +1,7 @@
 /** The private pages of the organiser and the three photographers. Each has a link with its own key. */
 import { photography } from '../src/data/competition.js';
-import { isMarks, judges, takesPart, type Judge, type Role, type View } from '../src/lib/photography.js';
-import { allPhotos, deleteEntry, isId, keyOf, publishGallery, readDecisions, readEntries, readPhoto, readScores, roleOf, saveDecisions, saveScores } from '../src/lib/photography-store.js';
+import { judges, takesPart, type Judge, type Role, type View } from '../src/lib/photography.js';
+import { allPhotos, deleteEntry, isId, keyOf, publishGallery, readDecisions, readEntries, readPhoto, readPick, roleOf, saveDecisions, savePick } from '../src/lib/photography-store.js';
 import { readForm, reply } from '../src/lib/server.js';
 
 async function view(role: Role): Promise<View> {
@@ -9,36 +9,26 @@ async function view(role: Role): Promise<View> {
   if (role === 'organizer') {
     return {
       role, photos,
-      judges: await Promise.all(judges.map(async (judge) => {
-        const { scores, final } = await readScores(judge);
-        return { judge, key: keyOf(judge), scored: photos.filter((p) => takesPart(p) && scores[p.id]).length, final, scores: final ? scores : null };
-      })),
+      judges: await Promise.all(judges.map(async (judge) => ({ judge, key: keyOf(judge), pick: await readPick(judge) }))),
     };
   }
   const open = Date.now() >= photography.closesAt;
-  const { scores, final } = await readScores(role);
-  return { role, open, scores, final, photos: open ? photos.filter(takesPart).map(({ id, number, title, description }) => ({ id, number, title, description })) : [] };
+  return { role, open, pick: await readPick(role), photos: open ? photos.filter(takesPart).map(({ id, number, title, description }) => ({ id, number, title, description })) : [] };
 }
 
 async function change(role: Role, input: Record<string, unknown>): Promise<Response | undefined> {
   const bad = reply(422, { error: 'invalid' });
   if (role !== 'organizer') {
     if (Date.now() < photography.closesAt) return reply(409, { error: 'not-open' });
-    if ((await readScores(role)).final) return reply(409, { error: 'final' });
-    if (typeof input.scores !== 'object' || input.scores === null) return bad;
-    const photos = (await allPhotos()).filter(takesPart);
-    const given = input.scores as Record<string, unknown>;
-    const scores = Object.fromEntries(photos.flatMap(({ id }) => { const marks = given[id]; return isMarks(marks) ? [[id, marks]] : []; }));
-    const final = input.final === true;
-    if (final && Object.keys(scores).length !== photos.length) return bad;
-    await saveScores(role, { scores, final }, final);
-    return;
+    if (await readPick(role)) return reply(409, { error: 'final' });
+    const pick = (await allPhotos()).filter(takesPart).find(({ id }) => id === input.pick);
+    if (!pick) return bad;
+    return void (await savePick(role, pick.id));
   }
 
   if (input.action === 'reopen') {
     if (!judges.includes(input.judge as Judge)) return bad;
-    const judge = input.judge as Judge;
-    return void (await saveScores(judge, { ...(await readScores(judge)), final: false }, true));
+    return void (await savePick(input.judge as Judge, null));
   }
   const decisions = await readDecisions();
   if (input.action === 'votes') {

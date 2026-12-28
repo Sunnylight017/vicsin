@@ -1,52 +1,44 @@
 /** How the photography competition is judged. Shared by the private panel and its function. */
 import { photography } from '../data/competition.js';
 
+/** What the photographers are asked to look at when they choose. */
 export const criteria = ['Композиция и кадриране', 'Креативност и оригиналност', 'Техническо изпълнение', 'Емоционално въздействие и разказ'];
-export const creativity = 1;
 export const judges = ['1', '2', '3'] as const;
 export type Judge = (typeof judges)[number];
 export type Role = 'organizer' | Judge;
 
-/** The four scores of one photographer for one photograph, each from 1 to 10. */
-export type Marks = number[];
-export const isMarks = (value: unknown): value is Marks =>
-  Array.isArray(value) && value.length === criteria.length && value.every((n) => Number.isInteger(n) && n >= 1 && n <= 10);
+/** In percent. The public's share goes whole to the photograph with the most votes, a photographer's to the one they chose. */
+export const publicWeight = 40;
+export const judgeWeight = 20;
 
 const sum = (numbers: number[]) => numbers.reduce((total, n) => total + n, 0);
-/** What one photographer adds to the final result, in percent: four scores make at most 40, which is worth 20. */
-export const judgeShare = (marks: Marks) => sum(marks) / 2;
 
-export interface Contender { id: string; votes: number; /** One set of marks from each photographer. */ marks: Marks[] }
+export interface Contender { id: string; votes: number }
 export interface Placed extends Contender { /** These three are percentages. */ publicShare: number; judgeShares: number[]; total: number; /** Equal places share a number. */ place: number; joint: boolean; /** In euro. */ prize: number; trophy: boolean }
 
-/**
- * Final result in percent = 40 × votes / most votes + up to 20 from each photographer.
- * Scores are compared as whole numbers, so that equal really means equal:
- * twice the final result times the most votes is always an integer.
- */
-export function rank(contenders: Contender[]): Placed[] {
+/** `picks` holds the photograph each photographer chose. If several have the most votes, each of them gets the public's share. */
+export function rank(contenders: Contender[], picks: string[]): Placed[] {
   const most = Math.max(0, ...contenders.map(({ votes }) => votes));
-  const exact = ({ votes, marks }: Contender) => (most ? 80 * votes + sum(marks.flat()) * most : sum(marks.flat()));
-  const jury = ({ marks }: Contender) => sum(marks.flat());
-  const creative = ({ marks }: Contender) => sum(marks.map((m) => m[creativity]));
-  const highest = Math.max(...contenders.map(exact));
-
-  const winners = contenders.filter((c) => exact(c) === highest);
-  /** After the first place: final score, then the photographers' part, then creativity. */
-  const byRules = (a: Contender, b: Contender) => exact(b) - exact(a) || jury(b) - jury(a) || creative(b) - creative(a);
-  const rest = contenders.filter((c) => exact(c) !== highest).sort(byRules);
-
-  const placed = (c: Contender, place: number, joint: boolean, prize: number, trophy: boolean): Placed => ({
-    ...c, publicShare: most ? (40 * c.votes) / most : 0, judgeShares: c.marks.map(judgeShare),
-    total: exact(c) / (most ? 2 * most : 2), place, joint, prize, trophy,
+  const counted = contenders.map((c) => {
+    const publicShare = most > 0 && c.votes === most ? publicWeight : 0;
+    const judgeShares = picks.map((pick) => (pick === c.id ? judgeWeight : 0));
+    return { ...c, publicShare, judgeShares, total: publicShare + sum(judgeShares) };
   });
-  const result = winners.map((c) => placed(c, 1, winners.length > 1, winners.length > 1 ? photography.jointPrize : photography.prizes[0], true));
+  const highest = Math.max(...counted.map(({ total }) => total));
+
+  const winners = counted.filter(({ total }) => total === highest);
+  /** After the first place: final result, then the number of votes. */
+  const byRules = (a: (typeof counted)[number], b: (typeof counted)[number]) => b.total - a.total || b.votes - a.votes;
+  const rest = counted.filter(({ total }) => total !== highest).sort(byRules);
+
+  const joint = winners.length > 1;
+  const result: Placed[] = winners.map((c) => ({ ...c, place: 1, joint, prize: joint ? photography.jointPrize : photography.prizes[0], trophy: true }));
   for (let i = 0; i < rest.length;) {
     let end = i + 1;
     while (end < rest.length && byRules(rest[i], rest[end]) === 0) end += 1;
     // Second and third place are always awarded. If they are still equal, they share the prizes of the places they take.
     const prize = sum(photography.prizes.slice(1).slice(i, end)) / (end - i);
-    result.push(...rest.slice(i, end).map((c) => placed(c, i + 2, end - i > 1, prize, false)));
+    result.push(...rest.slice(i, end).map((c) => ({ ...c, place: i + 2, joint: end - i > 1, prize, trophy: false })));
     i = end;
   }
   return result;
@@ -55,13 +47,13 @@ export function rank(contenders: Contender[]): Placed[] {
 export interface Entry { id: string; photo: string; width: number; height: number; submittedAt: string; documents: string; answers: Record<string, string | boolean> }
 export interface Consent { submittedAt: string; documents: string; answers: Record<string, string | boolean> }
 
-/** What the panel receives. The photographers get neither names nor votes nor each other's scores. */
+/** What the panel receives. The photographers get neither names nor votes nor each other's choices. */
 export interface JudgePhoto { id: string; number: number; title: string; description: string }
-export interface JudgeView { role: Judge; open: boolean; photos: JudgePhoto[]; scores: Record<string, Marks>; final: boolean }
+export interface JudgeView { role: Judge; open: boolean; photos: JudgePhoto[]; /** The photograph they chose. Null until they have sent it. */ pick: string | null }
 export interface OrganizerPhoto extends JudgePhoto { submittedAt: string; documents: string; answers: Entry['answers']; needsConsent: boolean; consent: Consent | null; /** The organiser decides which photographs are let in. Null until then. */ admitted: boolean | null; votes: number | null }
 export interface OrganizerView {
   role: 'organizer'; photos: OrganizerPhoto[];
-  judges: { judge: Judge; key: string; scored: number; final: boolean; /** Only once the photographer has finished. */ scores: Record<string, Marks> | null }[];
+  judges: { judge: Judge; key: string; pick: string | null }[];
 }
 export type View = JudgeView | OrganizerView;
 

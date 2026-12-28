@@ -1,6 +1,7 @@
 ---
 import { navigation } from '../data/site';
 import Logo from './Logo.astro';
+import Statuette from './Statuette.astro';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -9,8 +10,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   <button type="button" aria-expanded="false" aria-controls="menu">menu</button>
   <nav id="menu" aria-label="Main">
     <ul>
-      {navigation.map(({ label, href }) => (
-        <li><a href={href} aria-current={isCurrent(href) ? (path === href ? 'page' : 'true') : undefined}>{label}</a></li>
+      {navigation.map(({ label, href, statuette }) => (
+        <li><a href={href} aria-current={isCurrent(href) ? (path === href ? 'page' : 'true') : undefined}>{label}{statuette && <Statuette />}</a></li>
       ))}
     </ul>
   </nav>
@@ -41,6 +42,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   nav a { position: relative; display: block; padding: 0.75rem 0; font: 1.0625rem/1 var(--script); text-decoration: none; white-space: nowrap; }
   nav a::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 0.4rem; height: 3px; background: var(--cue); transform: scaleX(0) rotate(-1deg); transform-origin: left; transition: transform 0.2s ease-out; }
   nav a:hover::after, nav a[aria-current]::after { transform: scaleX(1) rotate(-1deg); }
+  /* The line stays under the words. */
+  nav a:has(:global(.statuette))::after { right: 1.3em; }
   button { display: none; font: 1.0625rem/1 var(--script); padding: 0.9rem 0 0.9rem 1rem; }
   @media (max-width: 719px) {
     /* Without JavaScript the links simply wrap under the logo. */
@@ -51,5 +54,6 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     :global(.js) header ul { flex-direction: column; gap: 0.25rem; }
     :global(.js) header nav a { width: fit-content; font: clamp(4rem, 21vw, 6.5rem) / 1 var(--poster); padding: 0.1em 0; }
     :global(.js) header nav a::after { height: 6px; bottom: 0.04em; }
+    :global(.js) header nav a:has(:global(.statuette))::after { right: 0.58em; }
   }
 </style>

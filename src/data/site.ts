@@ -20,11 +20,12 @@ export const production = {
   ticketsUrl: '/tickets/',
 };
 
-export const navigation = [
+/** `statuette` puts the small award figure to the right of the label. */
+export const navigation: { label: string; href: string; statuette?: boolean }[] = [
   { label: 'home', href: '/' },
   { label: 'lore', href: '/lore/' },
   { label: 'misc', href: '/misc/' },
-  { label: 'vicsin Awards', href: '/competitions/' },
+  { label: 'vicsin Awards', href: '/competitions/', statuette: true },
   { label: 'the hotline', href: '/the-hotline/' },
 ];
 
