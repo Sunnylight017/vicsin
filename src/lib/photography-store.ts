@@ -98,7 +98,7 @@ export async function readConsent(id: string) { return read<Consent>(`consents/$
 
 /** What the organiser decides. `removed` keeps the times of deleted entries, so the other numbers stay the same. */
 export interface Decisions { votes: Record<string, number>; admitted: Record<string, boolean>; removed: string[] }
-export const readDecisions = async (): Promise<Decisions> => (await read<Decisions>('decisions.json')) ?? { votes: {}, admitted: {}, removed: [] };
+export const readDecisions = async (): Promise<Decisions> => ({ votes: {}, admitted: {}, removed: [], ...(await read<Partial<Decisions>>('decisions.json')) });
 export const saveDecisions = (decisions: Decisions) => keep('organizer', 'decisions.json', decisions);
 
 export interface Scores { scores: Record<string, Marks>; final: boolean }
