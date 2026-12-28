@@ -1,11 +1,12 @@
 ---
+import { privacyPolicy } from '../../../data/site';
 import Legal from '../../../layouts/Legal.astro';
 import { screenplay, screenplayPaths as paths, updated } from '../../../data/competition';
 import { dates, identity, mail, type Section } from '../../../lib/legal';
 
 const sections: Section[] = [
   { title: 'The organiser', body: `
-<p>The Vicsin Short Screenplay Competition is organised by SIN AND SUN under its creative brand Vicsin. In these terms, “Vicsin”, “we” and “us” mean the organiser:</p>
+<p>The vicsin Short Screenplay Competition is organised by SIN AND SUN under its creative brand vicsin. In these terms, “vicsin”, “we” and “us” mean the organiser:</p>
 ${identity}
 <p>By sending an application you enter into an agreement with the organiser on these terms. They include the <a href="${paths.agreement}">Submission and Rights Agreement</a>. The film competition is separate and has its own rules.</p>` },
 
@@ -56,21 +57,21 @@ ${dates}
 
   { title: 'Judging', body: `
 <p>Screenplays are judged by a selection panel of people with relevant knowledge of screenwriting and cinema. The panel may include screenwriters, film directors, producers, script editors, film critics and other people with relevant professional or creative experience. Its members may be paid or may take part voluntarily.</p>
-<p>The panel considers the story, the characters, the dialogue, the craft of the writing and how well the screenplay uses its single location. Genre gives no advantage or disadvantage. Vicsin announces the nominees and, from among them, one winning screenplay, on the basis of the panel’s evaluation.</p>
+<p>The panel considers the story, the characters, the dialogue, the craft of the writing and how well the screenplay uses its single location. Genre gives no advantage or disadvantage. vicsin announces the nominees and, from among them, one winning screenplay, on the basis of the panel’s evaluation.</p>
 <p>A panel member who has a personal or professional connection to a screenplay or its writer does not judge it. Artistic decisions are final. This does not limit your right to challenge a breach of these terms or of the law.</p>` },
 
   { title: 'The prize', body: `
 <p>There is one prize, for one winning screenplay:</p>
 <ul>
   <li>${screenplay.prize} in cash;</li>
-  <li>an exclusive Vicsin trophy.</li>
+  <li>an exclusive vicsin trophy.</li>
 </ul>
 <p>The prize goes to the participant who entered the screenplay. Sharing it with any co-writers is up to them. The prize is an award. It is not a payment for rights in the screenplay.</p>
 <p>We pay the cash prize by bank transfer within 60 days after the winner has given us the details we need for the payment. If the winner’s bank cannot receive US dollars, we pay the equivalent in euro or another agreed currency at the exchange rate on the day of payment. How the trophy is handed over or sent is agreed with the winner. It cannot be exchanged for money.</p>
 <p>The amount stated is before tax. If the law requires us to withhold tax or report the payment, we do so and give the winner a document that shows it. The winner is responsible for any other tax on the prize in their own country.</p>` },
 
   { title: 'Announcing the winner', body: `
-<p>We contact the nominees and the winner by email and announce them on vicsin.eu and on Vicsin’s social media. The announcement gives the title and genre of the screenplay, the name of the writer and any co-writers, and the country. We quote or describe the screenplay beyond that only if the writer has agreed to it separately.</p>
+<p>We contact the nominees and the winner by email and announce them on vicsin.eu and on vicsin’s social media. The announcement gives the title and genre of the screenplay, the name of the writer and any co-writers, and the country. We quote or describe the screenplay beyond that only if the writer has agreed to it separately.</p>
 <p>If the winner does not answer within 30 days after our first email, and we have also sent a reminder, or if the winner is disqualified, another nominated screenplay may be chosen.</p>` },
 
   { title: 'Disqualification', body: `
@@ -94,7 +95,7 @@ ${dates}
 <p>We may postpone or cancel the competition only if we cannot run it properly or lawfully for a reason we could not reasonably prevent, or if there are no screenplays that meet these terms. If we cancel it, we tell all participants, delete the screenplays we received and claim no rights in them.</p>` },
 
   { title: 'Personal data', body: `
-<p>The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data and submitted screenplays. Agreeing to receive marketing is never a condition for entering.</p>` },
+<p>${privacyPolicy ? `The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data and submitted screenplays.` : `We use personal data and submitted screenplays only to run the competition. For questions about your data, write to ${mail}.`} Agreeing to receive marketing is never a condition for entering.</p>` },
 
   { title: 'Law and disputes', body: `
 <p>Bulgarian law applies to these terms. If you are a consumer living in another country, you also keep the protection that the mandatory rules of that country give you.</p>
@@ -102,12 +103,12 @@ ${dates}
 <p>If one part of these terms turns out to be invalid, the rest stays in force. The terms are written in English.</p>` },
 ];
 ---
-<Legal title="Screenplay Competition Rules" description="Rules, Terms and Conditions of the Vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
+<Legal title="Screenplay Competition Rules" description="Rules, Terms and Conditions of the vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
   related={[
     { label: 'Submit your screenplay', href: paths.enter },
     { label: 'Submission and Rights Agreement', href: paths.agreement },
     { label: 'Screenplay Competition Privacy Policy', href: paths.privacy },
     { label: 'Back to the competition', href: paths.landing },
   ]}>
-  <p>These are the Rules and Terms &amp; Conditions of the Vicsin Short Screenplay Competition.</p>
+  <p>These are the Rules and Terms &amp; Conditions of the vicsin Short Screenplay Competition.</p>
 </Legal>

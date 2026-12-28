@@ -3,30 +3,33 @@ import '../../../styles/bulgarian.css';
 import Base from '../../../layouts/Base.astro';
 import Facade from '../../../components/Facade.astro';
 import card from '../../../assets/photography-card.jpg';
+import { privacyPolicy } from '../../../data/site';
+import { small } from '../../../lib/name';
 import { organizer, photography, photographyPaths as paths } from '../../../data/competition';
 
 const { prizes, dates } = photography;
 const subjects = ['Човек', 'Улица', 'Град', 'Сграда', 'Предмет', 'Пейзаж'];
 const timeline = [
-  { when: '24 януари', what: 'Краен срок за изпращане на снимките, до 23:59' },
-  { when: '25–31 януари', what: 'Публично гласуване в Instagram, до 23:59 българско време на 31 януари' },
-  { when: '1 февруари', what: 'Обявяваме победителите' },
+  { when: '31 януари', what: 'Краен срок за изпращане на снимките, до 23:59' },
+  { when: '1–7 февруари', what: 'Гласуване с коментар в Instagram, до 23:59 на 7 февруари' },
+  { when: '9 февруари', what: 'В 12:30 обявяваме победителя или победителите в Instagram и Facebook' },
 ];
 const steps = [
   'Избери една своя снимка. Нормалната обработка, цветовете и ретушът са позволени.',
-  'Изпрати я през формата тук, на сайта. Не е нужно да я качваш в Instagram.',
-  'Ние я публикуваме в профила на Vicsin със заглавие и номер.',
-  'Хората гласуват с коментар под снимката, а трима фотографи я оценяват независимо един от друг.',
+  'Изпрати я през формата тук, на сайта, със заглавие и кратко описание.',
+  'Ако бъде допусната, я публикуваме в Instagram и в галерията на сайта.',
+  'Хората гласуват, като напишат заглавието ѝ в коментар под публикацията в Instagram. Трима фотографи я оценяват независимо един от друг.',
 ];
-const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотограф 1', points: 20 }, { who: 'Фотограф 2', points: 20 }, { who: 'Фотограф 3', points: 20 }];
+const conditions = ['Живееш в България.', 'Имаш профил в Instagram. Без него не можеш да участваш.', 'Навършил/а си 16 години. Под 18 е нужно съгласие от родител.', 'Снимката е твоя и не е създадена с изкуствен интелект.'];
+const weights = [{ who: 'Публиката', share: 40 }, { who: 'Фотограф 1', share: 20 }, { who: 'Фотограф 2', share: 20 }, { who: 'Фотограф 3', share: 20 }];
 ---
-<Base lang="bg" card={card} title="Photography Competition: The World After Dark" description={`Фотографски конкурс на Vicsin на тема The World After Dark. Една снимка, безплатно участие, срок ${dates.closes}`}>
+<Base lang="bg" card={card} title="Photography Competition: The World After Dark" description={`Фотографски конкурс на vicsin само за България, на тема The World After Dark. Една снимка, безплатно участие, срок ${dates.closes}`}>
   <section class="hero">
     <div class="facade"><Facade /></div>
-    <h1 lang="en"><span class="over">Vicsin Photography Competition</span> <span class="big">The World</span> <span class="big">After Dark</span></h1>
+    <h1 lang="en"><span class="over" set:html={small(photography.name)} /> <span class="big">The World</span> <span class="big">After Dark</span></h1>
     <div class="call">
       <p class="tagline">Когато се стъмни, светът не изчезва. Става друг. Покажи ни го в една снимка.</p>
-      <p class="open">Приемаме снимки до <strong>{dates.closes}</strong> Участието е безплатно.</p>
+      <p class="open"><strong>Само за България.</strong> Приемаме снимки до <strong>{dates.closes}</strong> Участието е безплатно.</p>
       <div class="actions">
         <a class="submit" href={paths.enter}>Изпрати снимка</a>
         <a class="rules" href={paths.rules}>Правила на конкурса</a>
@@ -45,7 +48,7 @@ const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотогр
   <section class="prizes" aria-labelledby="prizes">
     <h2 id="prizes">Награди</h2>
     <ol>
-      <li><strong>€{prizes[0]}</strong> <span>Първо място<br />+ трофей <span lang="en" class="brand">Vicsin</span></span></li>
+      <li><strong>€{prizes[0]}</strong> <span>Първо място<br />+ трофей <span lang="en" class="brand">vicsin</span></span></li>
       <li><strong>€{prizes[1]}</strong> <span>Второ място</span></li>
       <li><strong>€{prizes[2]}</strong> <span>Трето място</span></li>
     </ol>
@@ -60,15 +63,17 @@ const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотогр
     <h2 id="how">Как да участваш</h2>
     <div>
       <ol class="steps">{steps.map((step) => <li>{step}</li>)}</ol>
-      <p class="note">Може да участва всеки, който е навършил 16 години. Под 18 е нужно съгласие от родител. Снимката трябва да е твоя и да не е създадена с изкуствен интелект. Авторските права остават изцяло за теб.</p>
+      <h3>Условия</h3>
+      <ul class="conditions">{conditions.map((line) => <li>{line}</li>)}</ul>
+      <p class="note">Снимката остава твоя. Ние можем само да я показваме като участвала в конкурса, без да я продаваме.</p>
       <a class="submit" href={paths.enter}>Изпрати снимка</a>
     </div>
   </section>
 
   <section class="decision" aria-labelledby="decision">
     <h2 id="decision">Кой решава</h2>
-    <ul>{weights.map(({ who, points }) => <li style={`--points: ${points}`}><strong>{points}</strong> <span>{who}</span></li>)}</ul>
-    <p class="note">Най-много 100 точки. Публиката гласува в Instagram. Фотографите гледат композицията, оригиналността, техниката и въздействието и не виждат резултата от гласуването. При равен най-висок резултат победителите са двама и всеки получава €{photography.jointPrize}.</p>
+    <ul>{weights.map(({ who, share }) => <li style={`--share: ${share}`}><strong>{share}%</strong> <span>{who}</span></li>)}</ul>
+    <p class="note">Толкова тежи всяка оценка в крайния резултат. Публиката гласува в Instagram. Фотографите гледат композицията, оригиналността, техниката и въздействието и не виждат резултата от гласуването. При равен най-висок резултат победителите са повече от един и всеки получава €{photography.jointPrize}.</p>
   </section>
 
   <section class="split" aria-labelledby="questions">
@@ -77,8 +82,9 @@ const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотогр
   </section>
 
   <nav class="papers" aria-label="Документи на конкурса">
+    <a href={paths.gallery}>Снимките</a>
     <a href={paths.rules}>Правила и условия</a>
-    <a href={paths.privacy}>Поверителност</a>
+    {privacyPolicy && <a href={paths.privacy}>Поверителност</a>}
     <a class="small" href={paths.guardian}>Съгласие от родител или настойник</a>
   </nav>
 </Base>
@@ -87,7 +93,7 @@ const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотогр
   .hero { position: relative; isolation: isolate; container-type: inline-size; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(42rem, calc(100svh - var(--nav))); padding: clamp(14rem, 34svh, 24rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem); }
   .facade { position: absolute; z-index: -1; inset: 0; mask-image: linear-gradient(#000 45%, transparent 92%); }
   h1 { line-height: 0.8; margin-left: -0.01em; }
-  h1 span { display: block; }
+  h1 > span { display: block; }
   .over { font-size: clamp(2.25rem, 4.6cqw, 5.5rem); margin-bottom: 0.35em; }
   .big { font-size: min(21cqw, 34svh); line-height: 0.8; white-space: nowrap; }
   .call { margin-top: clamp(1.75rem, 3vw, 2.75rem); display: grid; gap: 0.9rem; }
@@ -124,13 +130,17 @@ const weights = [{ who: 'Публиката', points: 40 }, { who: 'Фотогр
   .steps { counter-reset: step; display: grid; gap: 0.9rem; margin-bottom: 2rem; font: clamp(1.125rem, 1.6vw, 1.5rem) / 1.45 var(--script); }
   .steps li { counter-increment: step; display: grid; grid-template-columns: 1.8em 1fr; }
   .steps li::before { content: counter(step) '.'; color: var(--sodium); }
+  h3 { margin-bottom: 1rem; font-size: clamp(1.75rem, 2.4vw, 2.5rem); }
+  .conditions { display: grid; gap: 0.6rem; margin-bottom: 2rem; font: 1.0625rem/1.5 var(--script); }
+  .conditions li { position: relative; padding-left: 1.6rem; }
+  .conditions li::before { content: ''; position: absolute; left: 0; top: 0.4em; width: 0.7rem; height: 0.7rem; background: var(--sodium); }
   .steps ~ .submit { margin-top: 2rem; }
 
   .decision { padding-top: 0; }
   .decision ul { display: flex; gap: 4px; margin: clamp(1.25rem, 2.5vw, 2.25rem) 0 1.75rem; }
-  .decision li { flex: var(--points) 1 0; min-width: 0; padding: 1rem 1rem 1.1rem; background: var(--paper); color: var(--ink); }
+  .decision li { flex: var(--share) 1 0; min-width: 0; padding: 1rem 1rem 1.1rem; background: var(--paper); color: var(--ink); }
   .decision li:first-child { background: var(--sodium); }
-  .decision strong { display: block; font: 400 clamp(4.5rem, 12vw, 13rem) / 0.8 var(--poster); }
+  .decision strong { display: block; font: 400 clamp(3.5rem, 9vw, 10rem) / 0.8 var(--poster); }
   .decision li span { display: block; margin-top: 0.9rem; font: clamp(0.9375rem, 1.3vw, 1.25rem) / 1.3 var(--script); }
   .decision + .split { padding-top: 0; }
 

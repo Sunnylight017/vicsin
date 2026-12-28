@@ -1,6 +1,6 @@
 /*
- * Typefaces for the pages in Bulgarian: the ones on the rest of the site have no Cyrillic.
- * Import this file on every page with lang="bg".
+ * Typefaces for pages, and parts of pages, in Bulgarian: the ones on the rest of the site have no Cyrillic.
+ * Import this file wherever lang="bg" is used.
  */
 @import '@fontsource/pt-mono/cyrillic-400.css';
 @import '@fontsource/pt-mono/latin-400.css';
@@ -13,13 +13,13 @@
 @font-face { font-family: 'Sofia Poster'; font-display: swap; font-weight: 400; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2212;
   src: url('@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2') format('woff2'); }
 
-html:lang(bg) {
+[lang='bg'][lang] {
   --poster: 'Sofia Poster', 'Arial Narrow', Impact, sans-serif;
   --script: 'PT Mono', 'Courier New', monospace;
   --editorial: 'Literata Variable', Georgia, serif;
 }
 /* English inside a Bulgarian page keeps the typefaces of the site. */
-html:lang(bg) [lang='en'] {
+[lang='bg'] [lang='en'][lang] {
   --poster: 'League Gothic Variable', 'Arial Narrow', Impact, sans-serif;
   --script: 'Courier Prime', 'Courier New', monospace;
   --editorial: 'Libre Caslon Text', Georgia, serif;

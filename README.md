@@ -18,7 +18,7 @@
 | попълня годината и данните на SIN AND SUN | `src/data/competition.ts`. Сменят се навсякъде: в страницата, формите и документите |
 | сменя награда, година, максимални минути или страници на конкурсите | `src/data/competition.ts` |
 | редактирам правилата и документите на конкурсите | `src/pages/competitions/screenplay/` и `src/pages/competitions/photography/`. След промяна обнови датата в `updated` в `src/data/competition.ts` |
-| редактирам общите условия, поверителността и бисквитките | `src/pages/terms.astro`, `privacy.astro`, `cookies.astro` |
+| редактирам общите условия, поверителността и бисквитките | `src/pages/terms.astro`, `_privacy.astro`, `cookies.astro` |
 | добавя нова страница | нов файл в `src/pages/`, после ред в `navigation` в `src/data/site.ts` |
 
 ### Имена на снимките
@@ -57,22 +57,31 @@
 1. премести файловете от `_paused/` в `src/pages/competitions/film/` (върху сегашния `index.astro`) и махни по едно `../` от пътищата в `import`;
 2. смени `active` на `true` във `film` в `src/data/competition.ts` и провери годината и сроковете;
 3. махни пренасочването `/competitions/film/(.+)` от `vercel.json`;
-4. обнови картата му в `src/pages/competitions/index.astro` и добави документите му в `src/pages/terms.astro` и `privacy.astro`.
+4. обнови картата му в `src/pages/competitions/index.astro` и добави документите му в `src/pages/terms.astro` и `_privacy.astro`.
 
 ### Фотоконкурсът
 
-Датите и наградите са в `photography` в `src/data/competition.ts`. Датите са написани и в текстовете на `src/pages/competitions/photography/`.
+Само за хора, които живеят в България. Датите и наградите са в `photography` в `src/data/competition.ts`. Датите са написани и в текстовете на `src/pages/competitions/photography/`.
 
-Снимките и данните се пазят в затвореното хранилище `vicsin-photography` (Vercel, Storage), а при всяка снимка идва и известие по имейл (`api/photography.ts`). Организаторът и тримата фотографи работят на `/competitions/photography/panel/`, всеки със свой таен линк (`api/photography-panel.ts`). Линковете на фотографите са в страницата на организатора. Изчисляването на резултата е в `src/lib/photography.ts`.
+Снимките и данните се пазят в затвореното хранилище `vicsin-photography` (Vercel, Storage), а при всяка снимка идва и известие по имейл (`api/photography.ts`). Организаторът и тримата фотографи работят на `/competitions/photography/panel/`, всеки със свой таен линк (`api/photography-panel.ts`). Организаторът допуска снимките там и там са линковете на фотографите. Изчисляването на резултата е в `src/lib/photography.ts`.
+
+Допуснатите снимки се появяват в `/competitions/photography/gallery/` от 1 февруари 2027 г. (`api/photography-gallery.ts`).
 
 | Променлива | Какво е |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | достъп до хранилището, добавя се от Vercel |
 | `PHOTOGRAPHY_SECRET` | от нея се правят четирите тайни линка. Нова стойност сменя и четирите |
 
-На 1 август 2027 г. всичко записано се изтрива автоматично (`api/photography-cleanup.ts`), както обещава политиката за поверителност. Преди това свали таблицата с резултатите от страницата на организатора.
+На 9 август 2027 г. имената, имейлите, гласовете, оценките и недопуснатите снимки се изтриват автоматично (`api/photography-cleanup.ts`), както обещават правилата. Галерията остава. Преди това свали таблицата с резултатите от страницата на организатора.
 
 Безплатният план на Vercel стига за около 400 снимки (1 GB). При повече трябва платен план, иначе хранилището спира за 30 дни.
+
+## Политиката за поверителност
+
+Засега е свалена от сайта. Текстовете са запазени в `_privacy.astro` в `src/pages/`, `src/pages/competitions/screenplay/` и `src/pages/competitions/photography/` (Astro не публикува файлове, които започват с `_`). За да се върне:
+
+1. преименувай трите файла на `privacy.astro`, след като ги прочетеш и допълниш;
+2. смени `privacyPolicy` на `true` в `src/data/site.ts`. Линковете и отметките във формите се връщат сами.
 
 ## Бисквитки
 

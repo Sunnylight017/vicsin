@@ -1,11 +1,12 @@
 ---
+import { privacyPolicy } from '../../../data/site';
 import Legal from '../../../layouts/Legal.astro';
 import { screenplayPaths as paths, updated } from '../../../data/competition';
 import { identity, mail, type Section } from '../../../lib/legal';
 
 const sections: Section[] = [
   { title: 'The parties', body: `
-<p>This agreement is between the writer who enters a screenplay in the Vicsin Short Screenplay Competition (“you”) and SIN AND SUN, which works under the creative brand Vicsin (“Vicsin”, “we”):</p>
+<p>This agreement is between the writer who enters a screenplay in the vicsin Short Screenplay Competition (“you”) and SIN AND SUN, which works under the creative brand vicsin (“vicsin”, “we”):</p>
 ${identity}
 <p>You accept it together with the <a href="${paths.rules}">competition rules</a> when you send the <a href="${paths.enter}">application</a>. If you are 16 or 17, your parent or legal guardian must also agree in the <a href="${paths.guardian}">consent form</a>.</p>` },
 
@@ -62,11 +63,11 @@ ${identity}
 <p>Each side is responsible for the harm it causes the other by breaking this agreement, to the extent that it is at fault. Nothing here limits responsibility for intent or gross negligence, or any other responsibility that the law does not allow the parties to exclude.</p>` },
 
   { title: 'General', body: `
-<p>If this agreement and the competition rules differ on rights in the screenplay, this agreement applies. The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data. After you enter, this agreement can be changed only if both sides agree in writing. Email is enough.</p>
+<p>If this agreement and the competition rules differ on rights in the screenplay, this agreement applies.${privacyPolicy ? ` The <a href="${paths.privacy}">Screenplay Competition Privacy Policy</a> explains how we use personal data.` : ''} After you enter, this agreement can be changed only if both sides agree in writing. Email is enough.</p>
 <p>Bulgarian law applies, and disputes that we cannot settle between us go to the competent court in Bulgaria. If you are a consumer, you keep the protection of the mandatory rules of the country where you live and the right to use the courts there, when the law provides it. If one part of the agreement is invalid, the rest stays in force.</p>` },
 ];
 ---
-<Legal title="Submission and Rights Agreement" description="What Vicsin may and may not do with a screenplay entered in the Vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
+<Legal title="Submission and Rights Agreement" description="What vicsin may and may not do with a screenplay entered in the vicsin Short Screenplay Competition." sections={sections} updated={updated.screenplay}
   related={[
     { label: 'Submit your screenplay', href: paths.enter },
     { label: 'Screenplay Competition Rules', href: paths.rules },

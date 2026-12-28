@@ -9,7 +9,8 @@
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { BlobNotFoundError, del, get, list, put } from '@vercel/blob';
-import { judges, type Consent, type Entry, type Judge, type Marks, type Role } from './photography.js';
+import { photography } from '../data/competition.js';
+import { judges, takesPart, type Consent, type Entry, type GalleryPhoto, type Judge, type Marks, type OrganizerPhoto, type Role } from './photography.js';
 
 /** Test deployments never touch the real entries. */
 const root = process.env.VERCEL_ENV === 'production' ? 'production' : 'test';
@@ -67,13 +68,13 @@ export const hasEntry = async (id: string) => (await read(`entries/${id}.json`))
 
 /** Resolves only when both the photograph and the answers are stored. False if this address has already entered. */
 export async function saveEntry(entry: Omit<Entry, 'photo'>, photo: Uint8Array): Promise<boolean> {
-  const name = `${entry.id}-${randomBytes(6).toString('hex')}.jpg`;
-  await put(`${root}/photos/${name}`, Buffer.from(photo), { access, contentType: 'image/jpeg' });
+  const name = randomBytes(12).toString('hex');
+  await put(`${root}/photos/${name}.jpg`, Buffer.from(photo), { access, contentType: 'image/jpeg' });
   try {
     await write(`entries/${entry.id}.json`, { ...entry, photo: name }, false);
     return true;
   } catch (error) {
-    await del(`${root}/photos/${name}`);
+    await del(`${root}/photos/${name}.jpg`);
     if (await hasEntry(entry.id)) return false;
     throw error;
   }
@@ -82,12 +83,13 @@ export async function saveEntry(entry: Omit<Entry, 'photo'>, photo: Uint8Array):
 export const readEntries = () => readAll<Entry>('entries/', true);
 export const readPhoto = async (id: string) => {
   const entry = await read<Entry>(`entries/${id}.json`, true);
-  return entry && get(`${root}/photos/${entry.photo}`, { access });
+  return entry && readFile(entry.photo);
 };
+export const readFile = (photo: string) => get(`${root}/photos/${photo}.jpg`, { access });
 export async function deleteEntry(id: string) {
   const entry = await read<Entry>(`entries/${id}.json`);
   if (!entry) return;
-  await del([`${root}/photos/${entry.photo}`, `${root}/consents/${id}.json`]);
+  await del([`${root}/photos/${entry.photo}.jpg`, `${root}/consents/${id}.json`]);
   await del(`${root}/entries/${id}.json`);
 }
 
@@ -95,8 +97,8 @@ export const saveConsent = (id: string, consent: Consent) => write(`consents/${i
 export async function readConsent(id: string) { return read<Consent>(`consents/${id}.json`); }
 
 /** What the organiser decides. `removed` keeps the times of deleted entries, so the other numbers stay the same. */
-export interface Decisions { votes: Record<string, number>; excluded: Record<string, string>; removed: string[] }
-export const readDecisions = async (): Promise<Decisions> => (await read<Decisions>('decisions.json')) ?? { votes: {}, excluded: {}, removed: [] };
+export interface Decisions { votes: Record<string, number>; admitted: Record<string, boolean>; removed: string[] }
+export const readDecisions = async (): Promise<Decisions> => (await read<Decisions>('decisions.json')) ?? { votes: {}, admitted: {}, removed: [] };
 export const saveDecisions = (decisions: Decisions) => keep('organizer', 'decisions.json', decisions);
 
 export interface Scores { scores: Record<string, Marks>; final: boolean }
@@ -111,9 +113,52 @@ async function keep(who: string, path: string, data: unknown) {
   await write(`history/${new Date().toISOString().replace(/[:.]/g, '-')}-${who}.json`, data, false);
 }
 
-/** Photographs, answers, consents, votes, scores and history: everything the competition stored. */
-export async function deleteEverything() {
-  const paths = await names('');
+const sameTitle = (title: string) => title.trim().toLowerCase();
+
+/** Every entry with everything known about it, in order of arrival. */
+export async function allPhotos(): Promise<OrganizerPhoto[]> {
+  const [entries, decisions] = await Promise.all([readEntries(), readDecisions()]);
+  // The number is the order of arrival. Deleted entries keep their place in it.
+  const order = [...entries.map(({ submittedAt, id }) => submittedAt + id), ...decisions.removed].sort();
+  const titles = entries.map(({ answers }) => sameTitle(String(answers.photograph)));
+  const photos = entries.map(async ({ id, submittedAt, documents, answers }): Promise<OrganizerPhoto> => {
+    const needsConsent = answers.age === '16 or 17';
+    const number = order.indexOf(submittedAt + id) + 1;
+    const title = String(answers.photograph);
+    // People vote by writing the title, so no two may be the same.
+    const shared = titles.filter((other) => other === sameTitle(title)).length > 1;
+    return {
+      id, submittedAt, documents, answers, needsConsent, number,
+      title: shared ? `${title} ${number}` : title, description: String(answers.description),
+      consent: needsConsent ? await readConsent(id) : null,
+      admitted: decisions.admitted[id] ?? null,
+      votes: decisions.votes[id] ?? null,
+    };
+  });
+  return (await Promise.all(photos)).sort((a, b) => a.number - b.number);
+}
+
+/**
+ * The gallery on the site reads one small file, so that visitors do not use up the
+ * store's monthly allowance. It is written again whenever something in it may change.
+ */
+export async function publishGallery() {
+  // The entries are gone by then, but the gallery stays.
+  if (Date.now() >= photography.deleteFrom) return;
+  const [photos, entries] = await Promise.all([allPhotos(), readEntries()]);
+  const gallery = photos.filter(takesPart).flatMap(({ id, title, description, answers }): GalleryPhoto[] => {
+    const entry = entries.find((e) => e.id === id);
+    return entry ? [{ photo: entry.photo, width: entry.width, height: entry.height, title, description, instagram: String(answers.instagram) }] : [];
+  });
+  await write('gallery.json', gallery);
+}
+export const readGallery = async (): Promise<GalleryPhoto[]> => (await read<GalleryPhoto[]>('gallery.json', true)) ?? [];
+
+/** Answers, consents, votes, scores, history and the photographs that did not take part. The gallery stays. */
+export async function deletePersonalData() {
+  const gallery = (await read<GalleryPhoto[]>('gallery.json')) ?? [];
+  const kept = new Set(['gallery.json', ...gallery.map(({ photo }) => `photos/${photo}.jpg`)]);
+  const paths = (await names('')).filter((path) => !kept.has(path));
   for (let i = 0; i < paths.length; i += 100) await del(paths.slice(i, i + 100).map((path) => `${root}/${path}`));
   return paths.length;
 }
