@@ -20,8 +20,8 @@ export const production = {
   ticketsUrl: '/tickets/',
 };
 
-/** The shop on Shopify. If it gets its own address, change `storeUrl` and every link follows. */
-const storeUrl = 'https://cnhrmh-4j.myshopify.com';
+/** The shop on Shopify. If its address changes, change `storeUrl` and every link follows. */
+const storeUrl = 'https://merch.vicsin.eu';
 export const shop = { url: storeUrl, originalsUrl: `${storeUrl}/collections/originals` };
 
 export interface NavigationItem {
