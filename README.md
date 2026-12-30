@@ -19,6 +19,8 @@
 | сменя награда, година, максимални минути или страници на конкурсите | `src/data/competition.ts` |
 | редактирам правилата и документите на конкурсите | `src/pages/competitions/screenplay/` и `src/pages/competitions/photography/`. След промяна обнови датата в `updated` в `src/data/competition.ts` |
 | редактирам общите условия, поверителността и бисквитките | `src/pages/terms.astro`, `_privacy.astro`, `cookies.astro` |
+| сменя адреса на магазина | `src/data/site.ts`, `storeUrl` |
+| добавя мърч на страницата vicsin originals | в Shopify: сложи продукта в колекцията vicsin originals. Появява се на сайта сам до пет минути (`api/merch.ts`) |
 | добавя нова страница | нов файл в `src/pages/`, после ред в `navigation` в `src/data/site.ts` |
 
 ### Имена на снимките

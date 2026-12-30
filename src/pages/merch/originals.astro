@@ -1,0 +1,110 @@
+---
+/** The products come from the shop through api/merch.ts, so nothing is typed in here. */
+import Base from '../../layouts/Base.astro';
+import Rail from '../../components/Rail.astro';
+import { shop } from '../../data/site';
+---
+<Base title="vicsin originals" description="Original merch by vicsin. Pick something here and buy it in the vicsin store.">
+  <header class="top">
+    <h1><span class="vicsin">vicsin</span> originals</h1>
+    <p>Our own merch. Pick something here and buy it in the vicsin store.</p>
+  </header>
+
+  <div class="originals">
+    <p class="loading" role="status">Checking the rail.</p>
+    <ul class="items" hidden></ul>
+    <section class="empty">
+      <div class="art"><Rail /></div>
+      <div class="note">
+        <h2>Nothing on the rail yet</h2>
+        <p>The first originals will hang here as soon as they are in the store.</p>
+      </div>
+    </section>
+    <section class="failed" hidden>
+      <h2>The rail is stuck</h2>
+      <p>We could not load the originals just now. You can see them in the store.</p>
+    </section>
+    <a class="store" href={shop.originalsUrl} target="_blank" rel="noopener">Originals in the store<span class="hidden"> (opens in a new tab)</span></a>
+  </div>
+</Base>
+
+<script>
+  import type { Item } from '../../lib/merch';
+
+  const root = document.querySelector<HTMLElement>('.originals')!;
+  const list = root.querySelector<HTMLElement>('.items')!;
+  const add = <K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, className = '', text = '') => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  };
+  /** Shopify makes smaller copies of its pictures on request. */
+  const sized = (src: string, width: number) => {
+    const url = new URL(src);
+    url.searchParams.set('width', String(width));
+    return url.href;
+  };
+
+  const show = ({ title, url, image, price, soldOut }: Item) => {
+    const link = add(add(list, 'li'), 'a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const picture = add(link, 'div', 'picture');
+    if (image) {
+      const img = add(picture, 'img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.sizes = '(min-width: 900px) 30vw, (min-width: 600px) 45vw, 90vw';
+      img.srcset = [400, 800, 1200].map((width) => `${sized(image, width)} ${width}w`).join(', ');
+      img.src = sized(image, 800);
+    }
+    add(link, 'h2', 'title', title);
+    const facts = [price, soldOut ? 'Sold out' : ''].filter(Boolean).join('. ');
+    if (facts) add(link, 'p', '', facts);
+    add(link, 'span', 'hidden', ' (opens in a new tab)');
+  };
+
+  let state = 'failed';
+  try {
+    const response = await fetch('/api/merch');
+    if (!response.ok) throw new Error(String(response.status));
+    const { items } = (await response.json()) as { items: Item[] };
+    items.forEach(show);
+    state = items.length ? 'items' : 'empty';
+  } catch { /* The shop has its own link below. */ }
+  for (const name of ['items', 'empty', 'failed']) root.querySelector<HTMLElement>(`.${name}`)!.hidden = name !== state;
+  root.querySelector('.loading')!.remove();
+  root.classList.add('ready');
+</script>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem; padding: clamp(2rem, 4vw, 4rem) var(--gutter) clamp(1.75rem, 3vw, 3rem); }
+  h1 { font-size: clamp(4.25rem, 13vw, 14rem); line-height: 0.8; margin-left: -0.01em; }
+  .top p { max-width: 24rem; font: 1.0625rem/1.5 var(--script); }
+  .originals { padding: clamp(2rem, 4vw, 4rem) var(--gutter) clamp(3.5rem, 7vw, 7rem); border-top: 3px solid; }
+  .loading { font: 1.0625rem/1.5 var(--script); min-height: 40vh; }
+  :global(html:not(.js)) .loading { display: none; }
+  :global(.js) .originals:not(.ready) :is(.empty, .store) { display: none; }
+  [hidden] { display: none !important; }
+
+  .empty { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem clamp(2rem, 6vw, 7rem); align-items: end; }
+  h2 { font-size: clamp(3rem, 6vw, 6.5rem); }
+  .empty p, .failed p { margin-top: 1.25rem; max-width: 30rem; font-size: 1.1875rem; }
+  .store { display: inline-block; margin-top: clamp(2.5rem, 5vw, 4.5rem); padding: 0.32em 0.7em 0.4em; background: var(--paper); color: var(--ink); font: clamp(2.25rem, 3.4vw, 3.25rem) / 1 var(--poster); text-transform: uppercase; text-decoration: none; transition: background-color 0.18s; }
+  .store:hover { background: var(--cue); }
+
+  .items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 4.5rem) clamp(1rem, 2vw, 2.25rem); }
+  .items :global(a) { display: block; text-decoration: none; }
+  .items :global(.picture) { aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper) url('/textures/paper.webp'); }
+  .items :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .items :global(h2) { margin-top: 1rem; font-size: clamp(2.25rem, 3.2vw, 3.25rem); overflow-wrap: anywhere; text-decoration: underline transparent 3px; text-underline-offset: 0.12em; }
+  .items :global(a:hover h2) { text-decoration-color: var(--cue); }
+  .items :global(p) { margin-top: 0.5rem; font: 1.0625rem/1.4 var(--script); }
+
+  @media (max-width: 899px) { .items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 799px) { .empty { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 599px) { .items { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 24vw; } }
+</style>

@@ -20,12 +20,32 @@ export const production = {
   ticketsUrl: '/tickets/',
 };
 
-/** `statuette` puts the small award figure to the right of the label. */
-export const navigation: { label: string; href: string; statuette?: boolean }[] = [
+/** The shop on Shopify. If it gets its own address, change `storeUrl` and every link follows. */
+const storeUrl = 'https://cnhrmh-4j.myshopify.com';
+export const shop = { url: storeUrl, originalsUrl: `${storeUrl}/collections/originals` };
+
+export interface NavigationItem {
+  label: string;
+  /** Leave out for an item that only opens its own list. */
+  href?: string;
+  /** Puts the small award figure to the right of the label. */
+  statuette?: boolean;
+  /** The list that opens under the item. */
+  items?: { label: string; href: string }[];
+}
+
+export const navigation: NavigationItem[] = [
   { label: 'home', href: '/' },
   { label: 'lore', href: '/lore/' },
   { label: 'misc', href: '/misc/' },
   { label: 'vicsin Awards', href: '/competitions/', statuette: true },
+  {
+    label: 'merch',
+    items: [
+      { label: 'vicsin originals', href: '/merch/originals/' },
+      { label: 'vicsin store', href: shop.url },
+    ],
+  },
   { label: 'the hotline', href: '/the-hotline/' },
 ];
 

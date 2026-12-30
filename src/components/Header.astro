@@ -4,14 +4,27 @@ import Logo from './Logo.astro';
 import Statuette from './Statuette.astro';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const current = (href: string) => (isCurrent(href) ? (path === href ? 'page' : 'true') : undefined);
 ---
 <header lang="en">
   <a class="home" href="/"><Logo /></a>
-  <button type="button" aria-expanded="false" aria-controls="menu">menu</button>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="menu">menu</button>
   <nav id="menu" aria-label="Main">
     <ul>
-      {navigation.map(({ label, href, statuette }) => (
-        <li><a href={href} aria-current={isCurrent(href) ? (path === href ? 'page' : 'true') : undefined}>{label}{statuette && <Statuette />}</a></li>
+      {navigation.map(({ label, href, statuette, items }) => (
+        <li class:list={{ group: items }}>
+          {href && <a href={href} aria-current={current(href)}>{label}{statuette && <Statuette />}</a>}
+          {items && (
+            <button type="button" class="opener" aria-expanded="false" aria-controls={`${label}-menu`} data-current={items.some((item) => isCurrent(item.href)) || undefined}>
+              {label}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+            </button>
+            <ul id={`${label}-menu`}>
+              {items.map((item) => item.href.startsWith('http')
+                ? <li><a href={item.href} target="_blank" rel="noopener">{item.label}<span class="hidden"> (opens in a new tab)</span></a></li>
+                : <li><a href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+            </ul>
+          )}
+        </li>
       ))}
     </ul>
   </nav>
@@ -19,7 +32,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
 <script>
   const header = document.querySelector('header')!;
-  const button = header.querySelector('button')!;
+  const button = header.querySelector<HTMLButtonElement>('.toggle')!;
   const main = document.querySelectorAll<HTMLElement>('main, footer');
   const set = (open: boolean) => {
     button.setAttribute('aria-expanded', String(open));
@@ -28,32 +41,77 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     main.forEach((el) => (el.inert = open));
   };
   button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+  // Lists inside the menu: a mouse opens them by hovering, a finger or the keyboard by pressing.
+  const wide = matchMedia('(min-width: 800px)');
+  const groups = [...header.querySelectorAll<HTMLElement>('.group')].map((group) => {
+    const opener = group.querySelector<HTMLButtonElement>('.opener')!;
+    const isOpen = () => opener.getAttribute('aria-expanded') === 'true';
+    const open = (state: boolean) => opener.setAttribute('aria-expanded', String(state));
+    const hovers = (e: PointerEvent) => wide.matches && e.pointerType === 'mouse';
+    group.addEventListener('pointerenter', (e) => { if (hovers(e)) open(true); });
+    group.addEventListener('pointerleave', (e) => { if (hovers(e)) open(false); });
+    // A click with the mouse lands on a list that hovering has just opened, so it stays open.
+    opener.addEventListener('click', (e) => {
+      open(hovers(e as PointerEvent) || !isOpen());
+      // On a phone the list may open below the edge of the screen.
+      if (!wide.matches && isOpen()) group.scrollIntoView({ block: 'nearest' });
+    });
+    group.addEventListener('focusout', (e) => { if (wide.matches && e.relatedTarget && !group.contains(e.relatedTarget as Node)) open(false); });
+    return { group, opener, isOpen, open };
+  });
+  addEventListener('pointerdown', (e) => {
+    if (wide.matches) groups.forEach(({ group, open }) => { if (!group.contains(e.target as Node)) open(false); });
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !wide.matches) return;
+    groups.filter(({ isOpen }) => isOpen()).forEach(({ group, opener, open }) => {
+      if (group.contains(document.activeElement)) opener.focus();
+      open(false);
+    });
+  });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { set(false); button.focus(); }
   });
-  matchMedia('(min-width: 720px)').addEventListener('change', () => set(false));
-  addEventListener('pageshow', (e) => { if (e.persisted) set(false); });
+  const reset = () => { set(false); groups.forEach(({ open }) => open(false)); };
+  wide.addEventListener('change', reset);
+  addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
 </script>
 
 <style>
   header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: var(--nav); padding: 0 var(--gutter); background: var(--ink); }
   .home { text-decoration: none; padding: 0.5rem 0; }
   ul { display: flex; gap: clamp(1.5rem, 3.5vw, 3.25rem); }
-  nav a { position: relative; display: block; padding: 0.75rem 0; font: 1.0625rem/1 var(--script); text-decoration: none; white-space: nowrap; }
-  nav a::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 0.4rem; height: 3px; background: var(--cue); transform: scaleX(0) rotate(-1deg); transform-origin: left; transition: transform 0.2s ease-out; }
-  nav a:hover::after, nav a[aria-current]::after { transform: scaleX(1) rotate(-1deg); }
+  nav a, .opener { position: relative; display: block; padding: 0.75rem 0; font: 1.0625rem/1 var(--script); text-decoration: none; white-space: nowrap; }
+  nav a::after, .opener::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 0.4rem; height: 3px; background: var(--cue); transform: scaleX(0) rotate(-1deg); transform-origin: left; transition: transform 0.2s ease-out; }
+  nav a:hover::after, nav a[aria-current]::after, .opener:hover::after, .opener[data-current]::after { transform: scaleX(1) rotate(-1deg); }
   /* The line stays under the words. */
   nav a:has(:global(.statuette))::after { right: 1.3em; }
-  button { display: none; font: 1.0625rem/1 var(--script); padding: 0.9rem 0 0.9rem 1rem; }
-  @media (max-width: 719px) {
+  .toggle { display: none; font: 1.0625rem/1 var(--script); padding: 0.9rem 0 0.9rem 1rem; }
+
+  .group { position: relative; }
+  .opener svg { width: 0.65em; height: 0.45em; margin-left: 0.45em; vertical-align: 0.1em; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.15s; }
+  .opener[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .opener::after { right: 1.05em; }
+  @media (min-width: 800px) {
+    .group ul { display: none; position: absolute; top: 100%; right: -1.25rem; padding: 0.6rem 1.25rem 0.75rem; flex-direction: column; gap: 0; background: var(--ink); border: 2px solid var(--paper); }
+    /* Fills the gap between the word and the list, so the mouse can cross it. */
+    .group ul::before { content: ''; position: absolute; inset: -0.75rem 0 100%; }
+    .opener[aria-expanded='true'] + ul, :global(html:not(.js)) .group:is(:hover, :focus-within) ul { display: flex; }
+  }
+  @media (max-width: 799px) {
     /* Without JavaScript the links simply wrap under the logo. */
     header { flex-wrap: wrap; }
-    :global(.js) header button { display: block; }
+    :global(.js) header .toggle { display: block; }
     :global(.js) header nav { display: none; position: fixed; inset: var(--nav) 0 0; padding: 1.5rem var(--gutter); background: var(--ink); overflow: auto; }
-    :global(.js) header button[aria-expanded='true'] + nav { display: block; }
+    :global(.js) header .toggle[aria-expanded='true'] + nav { display: block; }
     :global(.js) header ul { flex-direction: column; gap: 0.25rem; }
-    :global(.js) header nav a { width: fit-content; font: clamp(4rem, 21vw, 6.5rem) / 1 var(--poster); padding: 0.1em 0; }
-    :global(.js) header nav a::after { height: 6px; bottom: 0.04em; }
+    :global(.js) header nav :is(a, .opener) { width: fit-content; font: clamp(4rem, 21vw, 6.5rem) / 1 var(--poster); padding: 0.1em 0; }
+    :global(.js) header nav :is(a, .opener)::after { height: 6px; bottom: 0.04em; }
     :global(.js) header nav a:has(:global(.statuette))::after { right: 0.58em; }
+    :global(.js) header .opener svg { width: 0.32em; height: 0.22em; margin-left: 0.2em; vertical-align: 0.14em; }
+    :global(.js) header .opener::after { right: 0.5em; }
+    :global(.js) header .opener + ul { display: none; padding: 0.25rem 0 0.75rem 1.25rem; }
+    :global(.js) header .opener[aria-expanded='true'] + ul { display: flex; }
+    :global(.js) header .group li a { font-size: clamp(2.5rem, 12vw, 4rem); }
   }
 </style>
