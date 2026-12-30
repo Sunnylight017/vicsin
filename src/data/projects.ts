@@ -1,7 +1,7 @@
 /**
  * The single source for every project on the site.
  *
- * The homepage reel, lore, misc and the individual pages all read this list,
+ * The homepage reel, misc and the individual pages all read this list,
  * in this order. To add a project, copy one entry and change it: its page is
  * created automatically at /misc/<slug>/.
  *
@@ -23,7 +23,7 @@ export interface Project {
   slug: string;
   title: string;
   category: string;
-  /** Short version for the listings on lore and misc, and for search engines. */
+  /** Short version for the listings on misc, and for search engines. */
   description: string[];
   /** ABOUT THE PROJECT. The first paragraph is set large. */
   about: string[];

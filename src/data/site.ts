@@ -36,7 +36,6 @@ export interface NavigationItem {
 
 export const navigation: NavigationItem[] = [
   { label: 'home', href: '/' },
-  { label: 'lore', href: '/lore/' },
   { label: 'misc', href: '/misc/' },
   { label: 'vicsin Awards', href: '/competitions/', statuette: true },
   {
