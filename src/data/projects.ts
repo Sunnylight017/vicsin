@@ -77,8 +77,8 @@ export const projects: Project[] = [
       { label: 'Director', value: 'Diana Milusheva' },
       { label: 'Set Decoration & Costumes', value: 'Natali-Yoana Raykova' },
       { label: 'Original Text', value: 'KJ Sanchez' },
-      { label: 'Translator', value: 'Yavor Alipiev' },
       { label: 'Producer', value: 'Yavor Alipiev' },
+      { label: 'Translator', value: 'Yavor Alipiev' },
       { label: 'Composer', value: 'Aleks Asenov' },
     ],
     cast: [

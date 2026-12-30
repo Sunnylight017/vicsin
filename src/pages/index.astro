@@ -5,12 +5,27 @@ import Screenplay from '../components/Screenplay.astro';
 import Reel from '../components/Reel.astro';
 import poster from '../assets/walden-poster.png';
 import { production } from '../data/site';
+import { projects } from '../data/projects';
+
+/* On phones the names on the poster would be too small to read, so they are set below it. */
+const walden = projects.find(({ slug }) => slug === 'walden-remix')!;
+const crew = new Map<string, string[]>();
+for (const { label, value } of walden.team) {
+  // The author's name stays on the poster itself.
+  if (value && label !== 'Original Text') crew.set(value, [...(crew.get(value) ?? []), label]);
+}
 ---
 <Base>
   <section class="hero" aria-label="Upcoming production">
-    <Picture src={poster} quality={88} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[640, 960, 1280, 1672]} sizes="(max-width: 719px) 230vw, 100vw"
-      alt="Poster: Earth seen from space with the handwritten title Walden (remix), by KJ Sanchez. Coming March 2027. Stay tuned."
+    <div class="poster">
+    <Picture src={poster} quality={88} fallbackFormat="jpg" formats={['avif', 'webp']} widths={[640, 960, 1280, 1671]} sizes="(max-width: 799px) 222vw, 100vw"
+      alt="Poster: Earth seen from space with the handwritten title Walden (remix), by KJ Sanchez. Coming in March 2027. Stay tuned. With Nia Lyubenova, Iliyan Markov, Mariya-Alesiya Porku and Kalin Dinev. Directed by Diana Milusheva. Set decoration and costumes: Natali-Yoana Raykova. Producer and translator: Yavor Alipiev. Composer: Aleks Asenov."
       loading="eager" fetchpriority="high" />
+    </div>
+    <div class="billing" aria-hidden="true">
+      <p class="cast">{walden.cast?.map(({ value }) => <span>{value}</span>)}</p>
+      <ul>{[...crew].map(([name, roles]) => <li><b>{name}</b><i>{roles.join(' & ')}</i></li>)}</ul>
+    </div>
     <div class="booth">
       <a class="more" href={production.learnMoreUrl}><span>learn more</span></a>
       <a class="tickets" href={production.ticketsUrl}><span>tickets</span><small aria-hidden="true">admit one<br />(1) human</small></a>
@@ -23,13 +38,14 @@ import { production } from '../data/site';
 <style>
   .hero { background: var(--ink); padding-bottom: clamp(3rem, 6vw, 5rem); }
   .hero :global(img) { display: block; width: 100%; height: auto; }
+  .billing { display: none; }
   .booth { display: grid; grid-template-columns: 1fr 1fr; }
   .booth a { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: clamp(5.5rem, 11vw, 10rem); text-decoration: none; font: clamp(2.75rem, 8vw, 7.5rem) / 0.9 var(--poster); transition: background-color 0.18s, color 0.18s; }
   .booth span { padding-bottom: 0.08em; transition: transform 0.18s ease-out; }
   .booth a:hover span { transform: translateX(0.12em); }
-  /* The poster's vertical splice sits 5.92% in; it carries on through this button. */
-  .more { padding: 0 1rem 0 calc(5.92vw + clamp(1.25rem, 2.5vw, 2.5rem)); border-block: 2px solid var(--paper); }
-  .more::before { content: ''; position: absolute; left: 5.75vw; top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(var(--paper) 0 7px, transparent 7px 9px); }
+  /* The poster's vertical splice sits 4.1% in; it carries on through this button. */
+  .more { padding: 0 1rem 0 calc(4.1vw + clamp(1.25rem, 2.5vw, 2.5rem)); border-block: 2px solid var(--paper); }
+  .more::before { content: ''; position: absolute; left: calc(4.1vw - 1.5px); top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(var(--paper) 0 7px, transparent 7px 9px); }
   .more:hover { background: var(--paper); color: var(--ink); }
   .more:hover::before { background: repeating-linear-gradient(var(--ink) 0 7px, transparent 7px 9px); }
   /* A ticket: perforated on the left, stub on the right. */
@@ -39,8 +55,19 @@ import { production } from '../data/site';
   .tickets:focus-visible { outline: 3px solid var(--paper); outline-offset: -8px; }
   .more:focus-visible { outline-offset: -8px; }
   small { align-self: stretch; display: grid; place-content: center; padding: 0 clamp(1.25rem, 3vw, 3rem); border-left: 3px dashed currentColor; font: clamp(0.9375rem, 1.3vw, 1.25rem) / 1.3 var(--script); }
+  /* Shows the part of the poster from 440 to 1195 across and 85 to 880 down (it is 1671 wide),
+     which holds the title and the date and cuts through none of the names. */
+  @media (max-width: 799px) {
+    .poster { aspect-ratio: 755 / 795; overflow: hidden; }
+    .poster :global(img) { width: 221.3%; max-width: none; margin: -11.26% 0 0 -58.3%; }
+    .billing { display: grid; gap: 1.5rem; padding: 1.75rem var(--gutter) 2.25rem; color: var(--paper); }
+    .cast { display: grid; grid-template-columns: 6fr 5fr; gap: 0.35rem 1.25rem; font: clamp(1.375rem, 6.5vw, 1.625rem) / 1.05 var(--poster); letter-spacing: 0.02em; }
+    .billing ul { display: grid; grid-template-columns: 6fr 5fr; gap: 1rem 1.25rem; margin: 0; padding: 1.25rem 0 0; list-style: none; border-top: 1px solid currentColor; }
+    .billing b, .billing i { display: block; }
+    .billing b { font: 1.375rem / 1.1 var(--poster); letter-spacing: 0.02em; }
+    .billing i { font: italic 1rem / 1.3 var(--editorial); }
+  }
   @media (max-width: 719px) {
-    .hero :global(img) { aspect-ratio: 4 / 5; object-fit: cover; object-position: 48% 50%; }
     .booth { grid-template-columns: 1fr; }
     .booth a { min-height: 5.75rem; font-size: 3.75rem; }
     .more { padding-left: var(--gutter); } .more::before { display: none; }

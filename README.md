@@ -14,7 +14,7 @@
 | добавя нов проект | `src/data/projects.ts`: копирай един запис и смени `slug`. Страницата му се създава сама |
 | сложа снимка на проект | качи файл в `src/assets/projects/` с името на проекта |
 | сложа портрет на човек | качи файл в `src/assets/people/` с името му, например `yavor-alipiev.jpg`. Появява се във всички проекти, в които участва |
-| сменя плаката на началната страница | замени `src/assets/walden-poster.png` (и текста в `alt` в `src/pages/index.astro`) |
+| сменя плаката на началната страница | замени `src/assets/walden-poster.png` (и текста в `alt` в `src/pages/index.astro`; на телефон се показва само средата, а имената под нея идват от `src/data/projects.ts`) |
 | попълня годината и данните на SIN AND SUN | `src/data/competition.ts`. Сменят се навсякъде: в страницата, формите и документите |
 | сменя награда, година, максимални минути или страници на конкурсите | `src/data/competition.ts` |
 | редактирам правилата и документите на конкурсите | `src/pages/competitions/screenplay/` и `src/pages/competitions/photography/`. След промяна обнови датата в `updated` в `src/data/competition.ts` |
